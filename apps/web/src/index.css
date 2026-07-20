@@ -1,0 +1,323 @@
+@import url('https://fonts.googleapis.com/css2?family=Outfit:wght@400;500;600;700;800;900&display=swap');
+
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  :root {
+    --background: 0 0% 8%;
+    --foreground: 0 0% 100%;
+    --primary: 51 100% 50%;
+    --primary-foreground: 0 0% 0%;
+    --secondary: 0 0% 85%;
+    --secondary-foreground: 0 0% 10%;
+    --accent: 51 100% 50%;
+    --accent-foreground: 0 0% 0%;
+    --border: 0 0% 25%;
+    --card: 0 0% 15%;
+    --card-foreground: 0 0% 100%;
+    --muted: 0 0% 30%;
+    --muted-foreground: 0 0% 70%;
+    --destructive: 0 84% 60%;
+    --destructive-foreground: 0 0% 100%;
+    --input: 0 0% 20%;
+    --ring: 51 100% 50%;
+    --popover: 0 0% 15%;
+    --popover-foreground: 0 0% 100%;
+    --radius: 8px;
+    --sidebar-background: 0 0% 8%;
+    --sidebar-foreground: 0 0% 100%;
+    --sidebar-primary: 51 100% 50%;
+    --sidebar-primary-foreground: 0 0% 0%;
+    --sidebar-accent: 0 0% 15%;
+    --sidebar-accent-foreground: 0 0% 100%;
+    --sidebar-border: 0 0% 25%;
+    --sidebar-ring: 51 100% 50%;
+  }
+}
+
+body {
+  font-family: "Outfit", sans-serif;
+  overflow-x: clip;
+  background-color: hsl(var(--background));
+  color: hsl(var(--foreground));
+}
+
+html {
+  scroll-behavior: smooth;
+}
+
+h1, h2, h3, h4, h5, h6 {
+  font-weight: 700;
+  letter-spacing: -0.02em;
+  text-wrap: balance;
+}
+
+h1 {
+  font-weight: 900;
+}
+
+h2 {
+  font-weight: 800;
+}
+
+p {
+  line-height: 1.625;
+  max-width: 65ch;
+}
+
+input, textarea, select {
+  font-variant-numeric: tabular-nums;
+}
+
+.gold-accent {
+  color: hsl(var(--primary));
+}
+
+/* ---------------------------------------------------------------
+   Cinematic surface
+   --------------------------------------------------------------- */
+
+/* Black bars top and bottom of the hero. Purely decorative framing —
+   they sit above the image but below the text. */
+.letterbox::before,
+.letterbox::after {
+  content: '';
+  position: absolute;
+  left: 0;
+  right: 0;
+  height: clamp(20px, 4.5vh, 46px);
+  background: #000;
+  z-index: 5;
+  pointer-events: none;
+}
+
+.letterbox::before { top: 0; }
+.letterbox::after { bottom: 0; }
+
+/* A whisper of film grain over dark imagery. Keeps large flat areas of
+   near-black from banding on cheap screens. */
+.grain::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: 4;
+  pointer-events: none;
+  opacity: 0.05;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='120' height='120'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='3'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+}
+
+/* ---------------------------------------------------------------
+   Hero knockout — see components/Hero.jsx
+   --------------------------------------------------------------- */
+
+/* Before the clip is playing there is nothing to knock the letters out of, so
+   the layer stays unblended and the headline renders solid over the page. This
+   is also the state for browsers without mix-blend-mode, and the reason the
+   hero no longer needs a photo standing in while the player boots. */
+.hero-knockout {
+  background: transparent;
+}
+
+@supports (mix-blend-mode: multiply) {
+  /* Once there are frames: multiplying against the video leaves white glyphs
+     fully transparent — the clip plays inside the letters — while this
+     near-black field crushes the surrounding footage to a shadow. One layer,
+     both effects. */
+  .hero-knockout.is-live {
+    background: #1c1c1c;
+    mix-blend-mode: multiply;
+  }
+}
+
+/* ---------------------------------------------------------------
+   Marquee — see components/Marquee.jsx
+   --------------------------------------------------------------- */
+
+.marquee {
+  position: relative;
+  overflow: hidden;
+  border-top: 1px solid hsl(var(--border));
+  border-bottom: 1px solid hsl(var(--border));
+  padding: 0.9rem 0;
+  /* Fade the words out at both edges so they don't collide with the frame. */
+  mask-image: linear-gradient(to right, transparent, #000 8%, #000 92%, transparent);
+  -webkit-mask-image: linear-gradient(to right, transparent, #000 8%, #000 92%, transparent);
+}
+
+.marquee__track {
+  display: flex;
+  width: max-content;
+  animation-name: marquee-scroll;
+  animation-timing-function: linear;
+  animation-iteration-count: infinite;
+}
+
+.marquee:hover .marquee__track {
+  animation-play-state: paused;
+}
+
+.marquee__track--static {
+  animation: none;
+  width: 100%;
+  justify-content: center;
+}
+
+.marquee__run {
+  display: flex;
+  flex-shrink: 0;
+}
+
+.marquee__word {
+  display: inline-flex;
+  align-items: center;
+  color: hsl(var(--muted-foreground));
+  font-size: 0.8rem;
+  font-weight: 500;
+  letter-spacing: 0.22em;
+  text-transform: uppercase;
+  white-space: nowrap;
+}
+
+.marquee__dot {
+  color: hsl(var(--primary));
+  margin: 0 1.9rem;
+}
+
+@keyframes marquee-scroll {
+  from { transform: translate3d(0, 0, 0); }
+  /* One full run — the duplicate run has already taken its place. */
+  to { transform: translate3d(-50%, 0, 0); }
+}
+
+/* A scroll container that still scrolls but shows no bar — used for the
+   filter chips on narrow screens, where a visible bar under six pills is more
+   clutter than affordance. */
+.no-scrollbar {
+  -ms-overflow-style: none;
+  scrollbar-width: none;
+}
+
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
+}
+
+/* ---------------------------------------------------------------
+   Icon ping — see the Three Y's on the home page
+   --------------------------------------------------------------- */
+
+/* A ring that swells out of the icon and fades, on a long cycle. It exists so
+   the icons keep drawing the eye without a hover: short enough to notice,
+   infrequent enough not to nag. Runs on transform/opacity only, so it stays on
+   the compositor and costs nothing. */
+.icon-ping {
+  animation: icon-ping 3.6s cubic-bezier(0.22, 1, 0.36, 1) infinite;
+}
+
+@keyframes icon-ping {
+  0% {
+    transform: scale(1);
+    opacity: 0.5;
+  }
+  60% {
+    transform: scale(1.85);
+    opacity: 0;
+  }
+  100% {
+    transform: scale(1.85);
+    opacity: 0;
+  }
+}
+
+/* ---------------------------------------------------------------
+   Scroll cue
+   --------------------------------------------------------------- */
+
+/* Three downward chevrons that fall in sequence — each fades in, drifts down
+   and out, the next following a beat behind, forever. */
+.chevrons {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+
+.chevrons span {
+  width: 11px;
+  height: 11px;
+  margin-top: -5px;
+  border-right: 2px solid hsl(var(--primary));
+  border-bottom: 2px solid hsl(var(--primary));
+  transform: rotate(45deg);
+  opacity: 0;
+  animation: chevron-fall 1.9s cubic-bezier(0.22, 1, 0.36, 1) infinite;
+}
+
+.chevrons span:first-child {
+  margin-top: 0;
+}
+
+.chevrons span:nth-child(2) {
+  animation-delay: 0.18s;
+}
+
+.chevrons span:nth-child(3) {
+  animation-delay: 0.36s;
+}
+
+@keyframes chevron-fall {
+  0%   { opacity: 0; transform: translateY(-4px) rotate(45deg); }
+  40%  { opacity: 1; }
+  80%  { opacity: 0; transform: translateY(6px) rotate(45deg); }
+  100% { opacity: 0; }
+}
+
+/* ---------------------------------------------------------------
+   Accessibility
+   --------------------------------------------------------------- */
+
+/* Framer Motion components read prefers-reduced-motion themselves via
+   useReducedMotion. This covers the CSS-driven animations above, which it
+   can't see. */
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto; }
+
+  .marquee__track,
+  .chevrons span,
+  .icon-ping {
+    animation: none !important;
+  }
+
+  /* keep the chevrons visible once their fall animation is switched off */
+  .chevrons span {
+    opacity: 1 !important;
+  }
+
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}
+
+/* Keyboard users need to see where they are — the design is dark and the
+   default outline disappears against it. */
+:focus-visible {
+  outline: 2px solid hsl(var(--primary));
+  outline-offset: 3px;
+  border-radius: 2px;
+}
+
+.section-spacing {
+  padding-top: 5rem;
+  padding-bottom: 5rem;
+}
+
+@media (min-width: 768px) {
+  .section-spacing {
+    padding-top: 6rem;
+    padding-bottom: 6rem;
+  }
+}

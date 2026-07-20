@@ -1,0 +1,64 @@
+<!doctype html>
+<html lang="en">
+	<head>
+		<meta charset="UTF-8" />
+		<!-- /vite.svg was never shipped in public/, so this resolved to the SPA
+		     fallback and the tab showed no icon at all. -->
+		<link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+		<meta name="generator" content="Hostinger Horizons" />
+		<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+
+		<!-- Hover previews and the video lightbox both load from YouTube. Opening
+		     the DNS/TLS connections up front means a hover only pays for the
+		     player itself, not for connection setup on top of it. -->
+		<link rel="preconnect" href="https://www.youtube-nocookie.com" />
+		<link rel="preconnect" href="https://i.ytimg.com" />
+		<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+		<link rel="dns-prefetch" href="https://www.google.com" />
+
+		<!-- react-helmet replaces these per route once JS runs. They're set here
+		     so the tab and any crawler that doesn't execute JS still get
+		     something meaningful instead of a blank title. -->
+		<title>The Dance Director — Your Dance is Your Cinema</title>
+		<meta
+			name="description"
+			content="Choreography and dance direction by Aman Adhikari. Workshops, performances and choreography for stage and screen."
+		/>
+		<link rel="canonical" href="https://thedancedirector.com/" />
+
+		<!-- Link previews. Without these, sharing the site to Instagram, WhatsApp
+		     or Facebook renders an empty grey card. The image must be an
+		     absolute URL — relative paths are ignored by every scraper. -->
+		<meta property="og:type" content="website" />
+		<meta property="og:site_name" content="The Dance Director" />
+		<meta property="og:url" content="https://thedancedirector.com/" />
+		<meta property="og:title" content="The Dance Director — Your Dance is Your Cinema" />
+		<meta
+			property="og:description"
+			content="Choreography and dance direction by Aman Adhikari. Workshops, performances and choreography for stage and screen."
+		/>
+		<meta
+			property="og:image"
+			content="https://horizons-cdn.hostinger.com/ad3b9746-08f1-49cf-b1f2-1dd6d82ec448/1233333333333333333333333333-YuQPS.png"
+		/>
+		<meta property="og:image:width" content="1242" />
+		<meta property="og:image:height" content="922" />
+
+		<meta name="twitter:card" content="summary_large_image" />
+		<meta name="twitter:title" content="The Dance Director — Your Dance is Your Cinema" />
+		<meta
+			name="twitter:description"
+			content="Choreography and dance direction by Aman Adhikari. Workshops, performances and choreography for stage and screen."
+		/>
+		<meta
+			name="twitter:image"
+			content="https://horizons-cdn.hostinger.com/ad3b9746-08f1-49cf-b1f2-1dd6d82ec448/1233333333333333333333333333-YuQPS.png"
+		/>
+
+		<meta name="theme-color" content="#141414" />
+	</head>
+	<body>
+		<div id="root"></div>
+		<script type="module" src="/src/main.jsx"></script>
+	</body>
+</html>

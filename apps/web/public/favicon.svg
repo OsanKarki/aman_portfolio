@@ -1,0 +1,15 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
+  <!-- Tab icon: the site's monogram in the brand accent on near-black, matching
+       the yellow T-D-D treatment in the hero headline. Drawn rather than
+       bitmapped so it stays crisp at every size. -->
+  <rect width="64" height="64" rx="12" fill="#141414"/>
+  <text
+    x="32" y="44"
+    text-anchor="middle"
+    font-family="Outfit, Helvetica, Arial, sans-serif"
+    font-size="30"
+    font-weight="900"
+    letter-spacing="-1.5"
+    fill="#FFD400"
+  >TDD</text>
+</svg>
