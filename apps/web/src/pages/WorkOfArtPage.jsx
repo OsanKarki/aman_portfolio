@@ -12,7 +12,7 @@ import KineticHeadline from '@/components/KineticHeadline.jsx';
 import { ParallaxImage } from '@/components/Parallax.jsx';
 import VideoCard from '@/components/VideoCard.jsx';
 import VideoLightbox from '@/components/VideoLightbox.jsx';
-import { site, performances, styles, marqueeWords } from '@/data/site';
+import { site, performances, styles, styleRank, marqueeWords } from '@/data/site';
 import { EASE } from '@/lib/motion';
 
 function WorkOfArtPage() {
@@ -20,8 +20,15 @@ function WorkOfArtPage() {
   const [playing, setPlaying] = useState(null);
   const [filter, setFilter] = useState('All');
 
-  const shown =
-    filter === 'All' ? performances : performances.filter((p) => p.style === filter);
+  // Grouped by style in the same running order as the filter above it, so
+  // "All" reads as the sections in sequence rather than as the order the data
+  // happens to be written in. Sort is stable, so pieces keep their order
+  // within a style.
+  const shown = (
+    filter === 'All' ? performances : performances.filter((p) => p.style === filter)
+  )
+    .slice()
+    .sort((a, b) => styleRank(a.style) - styleRank(b.style));
 
   return (
     <>
@@ -74,12 +81,6 @@ function WorkOfArtPage() {
                 text="WORK OF *ART*"
                 className="mt-5 text-5xl sm:text-6xl md:text-7xl font-black"
               />
-
-              <Reveal delay={0.25}>
-                <p className="mt-6 text-lg text-muted-foreground mx-auto">
-                  Choreography built for the camera and the stage. Pick one and press play.
-                </p>
-              </Reveal>
             </div>
           </section>
 
@@ -136,7 +137,7 @@ function WorkOfArtPage() {
             </div>
           </section>
 
-          <Marquee words={marqueeWords} speed={50} reverse />
+          <Marquee words={marqueeWords} speed={50} />
 
           <section className="section-spacing">
             <div className="max-w-3xl mx-auto px-4 sm:px-6 lg:px-8 text-center">
@@ -146,20 +147,13 @@ function WorkOfArtPage() {
                 className="text-3xl sm:text-4xl md:text-5xl font-black leading-tight"
               />
 
-              <Reveal delay={0.2}>
-                <p className="mt-6 text-lg text-muted-foreground mx-auto">
-                  Choreography for productions, showcases and private events — or a
-                  workshop for you and your crew.
-                </p>
-              </Reveal>
-
               <Reveal delay={0.3}>
                 <Link to="/register" className="inline-block mt-9">
                   <Button
                     size="lg"
                     className="group bg-primary text-black hover:bg-primary/90 px-9 py-6 text-base font-bold tracking-wide active:scale-[0.98] transition-all duration-300"
                   >
-                    BOOK A CLASS
+                    BOOK AN APPOINTMENT
                     <ArrowRight className="ml-2 h-4 w-4 transition-transform duration-300 group-hover:translate-x-1" />
                   </Button>
                 </Link>

@@ -1,34 +1,46 @@
 /**
  * Every piece of editable content on the site lives here.
  *
- * This is the file to open when the real videos, photos, testimonials and
- * contact details are ready — nothing else needs to change. Each entry says
- * what it expects.
+ * This is the file to open when the real videos, photos and contact details
+ * are ready — nothing else needs to change. Each entry says what it expects.
  *
- * PLACEHOLDER WARNING: the video IDs and testimonials below are stand-ins from
- * the original export. They are NOT real performances or real quotes. Replace
- * them before this site goes anywhere near the public.
+ * The invented testimonials that shipped with the original export are gone;
+ * praise on the site is now the real Instagram wall instead, and every social
+ * link points at a real profile. The phone number is the last thing left
+ * blank — see the TODO.
  */
 
 export const site = {
   name: 'The Dance Director',
   tagline: 'Your dance is your cinema',
   owner: 'Aman Adhikari',
-  role: 'Artist, Creator, The Dance Director',
+  role: 'co-founder and director',
   motto: 'Practice to learn, dance to grow.',
 
   contact: {
-    email: 'thedancedirector@gmail.com',
+    email: 'info@thedancedirector.com',
     // TODO: real number. Left blank rather than inventing one.
     phone: '',
   },
 
+  /**
+   * Where the register form posts. `public/api/register.php` ships with the
+   * build and emails the submission to the studio inbox via Hostinger's PHP.
+   *
+   * Vite's dev server does not execute PHP, so submitting from `npm run dev`
+   * will always report a failure — that is expected, and the form says so
+   * rather than pretending. Test it on the deployed site.
+   *
+   * Set to null to take the form offline: it will then tell people to email
+   * instead of accepting details it cannot deliver.
+   */
+  registrationEndpoint: '/api/register.php',
+
   social: {
     youtube: 'https://www.youtube.com/@AmanAdhikariDance',
-    // TODO: real handles. These still point at the bare sites.
-    instagram: 'https://instagram.com',
-    twitter: 'https://twitter.com',
-    facebook: 'https://facebook.com',
+    instagram: 'https://www.instagram.com/amsad313/',
+    x: 'https://x.com/Amanadhikari313',
+    facebook: 'https://www.facebook.com/share/19FhUZajn1/?mibextid=wwXIfr',
   },
 
   images: {
@@ -50,7 +62,30 @@ export const site = {
    */
   heroVideoId: 'UzrMmbtS89I',
   heroVideoStart: 145,
-  heroVideoFile: null,
+  heroVideoFile: '/hero-intro.mp4',
+
+  /**
+   * A single continuous take reads as static after a few seconds, so the hero
+   * moves through a series of shots instead.
+   *
+   * Each entry is a clip and the second to enter it on — pick a moment that is
+   * already in motion, since the shot only holds for `heroShotSeconds`. Order
+   * is the order they play, then it wraps.
+   *
+   * These are never seeked on screen. The next shot is loaded into a second,
+   * hidden player and only crossfaded in once that player reports it is really
+   * playing — which is what keeps buffering out of sight. Add or reorder
+   * freely; a single entry is valid too, and re-enters that same shot on the
+   * same rhythm.
+   */
+  heroShotSeconds: 11,
+  heroShots: [
+    { videoId: 'UzrMmbtS89I', start: 145 }, // God's Plan
+    { videoId: 'Ec8FX-rDfo8', start: 40 }, // Big Dawgs
+    { videoId: 'IHWrgCGBCm8', start: 35 }, // Chaleya
+    { videoId: '2eVTpqXHXcA', start: 30 }, // Chikiri Chikiri
+    { videoId: 'soWfUE98pgI', start: 45 }, // I Just Might
+  ],
 };
 
 /**
@@ -66,7 +101,8 @@ export const site = {
 export const performances = [
   {
     title: "God's Plan",
-    description: 'A short film — choreography, story and camera built as one piece.',
+    description:
+      'When life redirects his journey, he realizes that his plans were never broken, only reshaped. God’s Plan explores persistence, purpose, and the unseen meeting point between faith and effort.',
     videoId: 'UzrMmbtS89I',
     style: 'Short Film',
   },
@@ -74,17 +110,19 @@ export const performances = [
     title: 'Chikiri Chikiri',
     description: 'Choreography to the track from Peddi, shot handheld in a single setting.',
     videoId: '2eVTpqXHXcA',
-    style: 'Bollywood',
+    style: 'Short Film',
   },
   {
     title: 'I Just Might',
-    description: 'Hip-hop routine set to Bruno Mars, built around a hard-hitting hook step.',
+    description:
+      'Set to “I Just Might” by Bruno Mars, this film brings that emotion to life through movement, rhythm, and storytelling. Because let’s be honest — when you’re going to meet someone you’re excited about, don’t you feel like dancing all the way?',
     videoId: 'soWfUE98pgI',
-    style: 'Hip-Hop',
+    style: 'Short Film',
   },
   {
     title: 'Premika Ne Pyaar Se',
-    description: 'Original choreography — soft footwork, close framing, one continuous take.',
+    description:
+      'Capturing the emotion, musicality, and essence of one of the most legendary dance sequences ever created, performed originally by Prabhu Deva!',
     videoId: 'V00w4OtXIi8',
     style: 'Choreography',
   },
@@ -96,47 +134,56 @@ export const performances = [
   },
   {
     title: 'Chaleya',
-    description: 'Fresh choreography and hook step for one of the year’s biggest tracks.',
+    description:
+      'Shot at picturesque locations in New Delhi, as opposed to Mumbai in the movie, this dance video will touch your heart. P.S. — I received admiration from SRK himself for this one!',
     videoId: 'IHWrgCGBCm8',
-    style: 'Bollywood',
+    style: 'Choreography',
   },
   {
     title: 'Chahiye',
-    description: 'An Aman Adhikari original — written, performed and shot in-house.',
+    description: 'An original music production in association with StudioAmsdance.',
     videoId: 'cTo1EiwASvU',
     style: 'Originals',
   },
   {
     title: 'Khajana',
-    description: 'The first Aman Adhikari original, made at Studio Amsdance.',
+    description: 'An original hip hop production in association with StudioAmsdance.',
     videoId: 'ocRpBPo9fVw',
     style: 'Originals',
   },
-];
-
-/** Derived from the list above — used by the Work of Art filter. */
-export const styles = ['All', ...new Set(performances.map((p) => p.style))];
-
-export const testimonials = [
   {
-    comment: "Aman's choreography brings stories to life. His vision is unmatched in the industry.",
-    author: 'Priya Sharma',
-    role: 'Bollywood Actress',
-    image: 'https://images.unsplash.com/photo-1494790108377-be9c29b29330',
-  },
-  {
-    comment: 'Working with The Dance Director transformed my performance. Pure artistry.',
-    author: 'Vikram Malhotra',
-    role: 'Film Director',
-    image: 'https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d',
-  },
-  {
-    comment: 'Every movement tells a story. Aman is a true master of his craft.',
-    author: 'Ananya Kapoor',
-    role: 'Choreographer',
-    image: 'https://images.unsplash.com/photo-1438761681033-6461ffad8d80',
+    title: 'Chikkama',
+    description: 'A dance cover of Chikkama, shot in a single setting.',
+    videoId: 'sYdNu0PoQRo',
+    style: 'Hip-Hop',
   },
 ];
+
+/**
+ * The Work of Art filter, in a fixed running order rather than whatever order
+ * the list above happens to be in. Anything given a style not named here still
+ * gets a filter — it just sorts to the end, so adding one is a data change
+ * only.
+ */
+const STYLE_ORDER = ['Short Film', 'Choreography', 'Hip-Hop', 'Originals'];
+
+/** Position of a style in the running order; unlisted styles sort to the end. */
+export const styleRank = (style) => {
+  const i = STYLE_ORDER.indexOf(style);
+  return i < 0 ? STYLE_ORDER.length : i;
+};
+
+export const styles = [
+  'All',
+  ...[...new Set(performances.map((p) => p.style))].sort(
+    (a, b) => styleRank(a) - styleRank(b)
+  ),
+];
+
+/* Praise is no longer data. The three entries that used to live here were
+   invented names against stock photos; the About page now shows the real
+   Instagram wall (public/accolades.jpg) with Shah Rukh Khan's reply pulled
+   out of it, which needs no array. */
 
 /** The pitch, in three beats. Icon names map to lucide-react exports. */
 export const threeYs = [
@@ -144,19 +191,19 @@ export const threeYs = [
     icon: 'MapPin',
     title: 'Your Place',
     description:
-      'Train in our state-of-the-art studios or bring us to your venue. We adapt to your location needs.',
+      'A dance session requires comfort — what’s better than your own home for an energetic, exciting workshop!',
   },
   {
     icon: 'Clock',
     title: 'Your Time',
     description:
-      'Flexible scheduling to fit your busy life. Weekend workshops, evening classes, or intensive programs.',
+      'It may feel a lot like a task if you have to follow a schedule not set by you. Find your own time, and let the classes come to you.',
   },
   {
     icon: 'Music',
     title: 'Your Music',
     description:
-      'From Bollywood to hip-hop, classical to contemporary. We choreograph to the music that moves you.',
+      'Found a new trend on Instagram and cannot wait to share it with your friends and/or followers? You can — select your trend and music to tailor classes your way.',
   },
 ];
 
@@ -165,6 +212,5 @@ export const marqueeWords = [
   'Choreography',
   'Performance',
   'Direction',
-  'Workshops',
   'Stage & Screen',
 ];

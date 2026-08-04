@@ -1,6 +1,7 @@
 import React from 'react';
 import { Link } from 'react-router-dom';
-import { Instagram, Twitter, Facebook, Youtube, ArrowUpRight } from 'lucide-react';
+import { Instagram, Facebook, Youtube, ArrowUpRight } from 'lucide-react';
+import XLogo from '@/components/XLogo.jsx';
 import Reveal, { RevealGroup, RevealItem } from '@/components/Reveal.jsx';
 import { site } from '@/data/site';
 import { rise } from '@/lib/motion';
@@ -8,7 +9,7 @@ import { rise } from '@/lib/motion';
 const socialLinks = [
   { name: 'YouTube', icon: Youtube, url: site.social.youtube },
   { name: 'Instagram', icon: Instagram, url: site.social.instagram },
-  { name: 'Twitter', icon: Twitter, url: site.social.twitter },
+  { name: 'X', icon: XLogo, url: site.social.x },
   { name: 'Facebook', icon: Facebook, url: site.social.facebook },
 ];
 
@@ -116,24 +117,18 @@ function Footer() {
           </div>
         </div>
 
+        {/* "Privacy Policy" and "Terms of Service" used to sit here as href="#"
+            — links that looked real, went nowhere, and put a dead privacy link
+            next to a form asking for a phone number. Removed rather than
+            faked. A real privacy page is worth adding once registrations
+            actually go somewhere and there is something true to describe. */}
         <div className="mt-10 pt-6 border-t border-border/70 flex flex-col sm:flex-row items-center justify-between gap-4">
           <p className="text-xs text-muted-foreground">
             © {new Date().getFullYear()} {site.name}. All rights reserved.
           </p>
-          <div className="flex gap-6">
-            <a
-              href="#"
-              className="text-xs text-muted-foreground hover:text-primary transition-colors duration-300"
-            >
-              Privacy Policy
-            </a>
-            <a
-              href="#"
-              className="text-xs text-muted-foreground hover:text-primary transition-colors duration-300"
-            >
-              Terms of Service
-            </a>
-          </div>
+          <p className="text-xs text-muted-foreground">
+            Co-founder &amp; Director, {site.owner}
+          </p>
         </div>
       </div>
 
@@ -166,7 +161,10 @@ function Footer() {
           className="fill-foreground/[0.05]"
           style={{ fontWeight: 900, fontSize: '92px', letterSpacing: '-0.03em' }}
         >
-          THE DANCE DIRECTOR
+          {/* DANCE is picked out in the accent. It carries more opacity than
+              the white around it because gold at 5% on near-black is invisible
+              — matching the numbers would defeat the point of colouring it. */}
+          THE <tspan className="fill-primary/25">DANCE</tspan> DIRECTOR
         </text>
       </svg>
     </footer>

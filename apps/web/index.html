@@ -16,6 +16,11 @@
 		<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
 		<link rel="dns-prefetch" href="https://www.google.com" />
 
+		<!-- Images (the logo, the portrait, the closing-frame still) all come
+		     from the Hostinger CDN, so the connection is worth opening up
+		     front even though none of them are preloaded. -->
+		<link rel="preconnect" href="https://horizons-cdn.hostinger.com" />
+
 		<!-- react-helmet replaces these per route once JS runs. They're set here
 		     so the tab and any crawler that doesn't execute JS still get
 		     something meaningful instead of a blank title. -->

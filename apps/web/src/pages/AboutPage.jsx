@@ -1,35 +1,24 @@
 import React from 'react';
 import { Helmet } from 'react-helmet';
 import { Link } from 'react-router-dom';
-import { Instagram, Twitter, Facebook, Youtube, ArrowRight, Mail } from 'lucide-react';
+import { Instagram, Facebook, Youtube, ArrowRight, Mail } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import Header from '@/components/Header.jsx';
 import Footer from '@/components/Footer.jsx';
 import Marquee from '@/components/Marquee.jsx';
-import Reveal, { RevealGroup, RevealItem } from '@/components/Reveal.jsx';
+import XLogo from '@/components/XLogo.jsx';
+import Reveal from '@/components/Reveal.jsx';
+import AccoladesWall from '@/components/AccoladesWall.jsx';
 import KineticHeadline from '@/components/KineticHeadline.jsx';
-import { ParallaxImage } from '@/components/Parallax.jsx';
-import TestimonialCard from '@/components/TestimonialCard.jsx';
-import { site, testimonials, marqueeWords } from '@/data/site';
+import Parallax, { ParallaxImage } from '@/components/Parallax.jsx';
+import { site, marqueeWords } from '@/data/site';
 import { rise, riseBlur } from '@/lib/motion';
 
 const socialLinks = [
   { name: 'YouTube', icon: Youtube, url: site.social.youtube },
   { name: 'Instagram', icon: Instagram, url: site.social.instagram },
-  { name: 'Twitter', icon: Twitter, url: site.social.twitter },
+  { name: 'X', icon: XLogo, url: site.social.x },
   { name: 'Facebook', icon: Facebook, url: site.social.facebook },
-];
-
-/** The story, in beats. Each one lands on its own as you scroll past it. */
-const chapters = [
-  {
-    label: 'The work',
-    body: "With over a decade of experience in choreography and dance direction, I've dedicated my life to transforming movement into cinematic art. My passion lies in creating performances that resonate with audiences and tell compelling stories through dance.",
-  },
-  {
-    label: 'The range',
-    body: "From Bollywood productions to international collaborations, I've had the privilege of working with talented artists and bringing visions to life on stage and screen. Every project is an opportunity to push creative boundaries and explore new dimensions of expression.",
-  },
 ];
 
 function AboutPage() {
@@ -39,7 +28,7 @@ function AboutPage() {
         <title>About Aman Adhikari - The Dance Director</title>
         <meta
           name="description"
-          content="Meet Aman Adhikari, artist, creator, and The Dance Director. Passionate about choreography and dance direction."
+          content="Meet Aman Adhikari, co-founder and director. Passionate about choreography and dance direction."
         />
       </Helmet>
 
@@ -80,28 +69,37 @@ function AboutPage() {
                   </Reveal>
 
                   <KineticHeadline
-                    text="About *Me*"
+                    text="The *Vision* Behind The *Lens*"
                     className="mt-5 text-5xl sm:text-6xl font-black"
                   />
 
-                  <div className="mt-12 space-y-14">
-                    {chapters.map((chapter) => (
-                      <div key={chapter.label}>
-                        <Reveal variants={rise}>
-                          <span className="block text-[11px] font-bold uppercase tracking-[0.28em] text-muted-foreground/70">
-                            {chapter.label}
-                          </span>
-                        </Reveal>
-                        <Reveal variants={riseBlur} delay={0.1}>
-                          <p className="mt-4 text-lg sm:text-xl text-muted-foreground leading-relaxed">
-                            {chapter.body}
-                          </p>
-                        </Reveal>
-                      </div>
-                    ))}
-
+                  <div className="mt-12 space-y-8">
                     <Reveal variants={riseBlur}>
-                      <p className="text-2xl sm:text-3xl font-bold italic text-primary leading-snug">
+                      <p className="text-xl sm:text-2xl font-bold text-white leading-relaxed">
+                        Every routine is built the way a scene is built — a frame, a rhythm, a story that lands.
+                      </p>
+                    </Reveal>
+
+                    <Reveal variants={riseBlur} delay={0.1}>
+                      <p className="text-lg sm:text-xl text-muted-foreground leading-relaxed">
+                        Founded by Aman Adhikari, The Dance Director was built on a single premise: Dance is not just movement; it is cinema.
+                      </p>
+                    </Reveal>
+
+                    <Reveal variants={riseBlur} delay={0.15}>
+                      <p className="text-lg sm:text-xl text-muted-foreground leading-relaxed">
+                        With over a decade of experience spanning Bollywood productions, cinematic short films (God's Plan, Chikiri Chikiri), and international stages, Aman bridges the gap between raw choreographic energy and film direction.
+                      </p>
+                    </Reveal>
+
+                    <Reveal variants={riseBlur} delay={0.2}>
+                      <p className="text-lg sm:text-xl text-muted-foreground leading-relaxed">
+                        Whether directing choreography for a camera crew, consulting performing artists on their visual identity, or providing exclusive private coaching for discerning clients in Delhi, The Dance Director delivers authority, precision, and artistry.
+                      </p>
+                    </Reveal>
+
+                    <Reveal variants={riseBlur} delay={0.25}>
+                      <p className="text-2xl sm:text-3xl font-bold italic text-primary leading-snug pt-4">
                         &ldquo;{site.motto}&rdquo;
                       </p>
                     </Reveal>
@@ -148,11 +146,6 @@ function AboutPage() {
           <section className="section-spacing bg-card/40">
             <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
               <div className="text-center mb-14">
-                <Reveal>
-                  <span className="text-xs font-semibold uppercase tracking-[0.3em] text-primary">
-                    Kind words
-                  </span>
-                </Reveal>
                 <KineticHeadline
                   as="h2"
                   text="Accolades &amp; *Testimonials*"
@@ -160,16 +153,11 @@ function AboutPage() {
                 />
               </div>
 
-              <RevealGroup
-                className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6"
-                staggerChildren={0.12}
-              >
-                {testimonials.map((testimonial) => (
-                  <RevealItem key={testimonial.author} variants={rise}>
-                    <TestimonialCard {...testimonial} />
-                  </RevealItem>
-                ))}
-              </RevealGroup>
+              <Parallax distance={30}>
+                <Reveal variants={riseBlur}>
+                  <AccoladesWall />
+                </Reveal>
+              </Parallax>
             </div>
           </section>
 
@@ -186,7 +174,7 @@ function AboutPage() {
                     size="lg"
                     className="group bg-primary text-black hover:bg-primary/90 px-9 py-6 text-base font-bold tracking-wide active:scale-[0.98] transition-all duration-300"
                   >
-                    BOOK A CLASS
+                    BOOK AN APPOINTMENT
                     <ArrowRight className="ml-2 h-4 w-4 transition-transform duration-300 group-hover:translate-x-1" />
                   </Button>
                 </Link>

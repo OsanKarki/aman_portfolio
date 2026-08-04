@@ -17,15 +17,73 @@ import { EASE } from '@/lib/motion';
 const YT_PLAYING = 1;
 
 /**
- * Seconds before the true end to loop back. YouTube paints its "up next"
- * endscreen cards over the last ~15-20s of a clip — there's no embed flag that
- * turns them off, so we jump back to the start before they can appear and the
- * footage reads as a seamless, chrome-free background loop.
+ * Length of the crossfade between two shots, in ms.
+ *
+ * This also settles an old problem: YouTube paints its "up next" endscreen
+ * cards over the last ~15-20s of a clip and no embed flag turns them off. A
+ * shot is replaced long before it can run that far, so they never appear.
  */
-const LOOP_TAIL = 20;
+const FADE_MS = 1000;
+
+/**
+ * How far past its start point an incoming player must have travelled before
+ * we believe it. `playerState === PLAYING` arrives the moment YouTube *intends*
+ * to play, which is often still mid-buffer; a currentTime that has actually
+ * advanced is proof there are decoded frames to show.
+ *
+ * Set past YouTube's own control-overlay timeout, not just past the buffer: a
+ * player that has only just started is still painting its play/prev/next
+ * furniture over the picture, and those icons would fade up with the shot.
+ * By this point it has auto-hidden them and the frame is clean.
+ */
+const SETTLE_S = 1.0;
+
+/**
+ * The same test for the very first shot, where the trade-off is different.
+ *
+ * Mid-page there is already a picture on screen, so waiting out YouTube's
+ * control overlay costs nothing. On arrival that wait is the whole hero sitting
+ * black, so it is worth trimming to the minimum that still comes up clean.
+ *
+ * Measured rather than guessed: at 0.6s the play/prev/next icons were still
+ * painted over the frame; by ~2s they had auto-hidden. 2.2s clears them with a
+ * little margin and puts the footage on screen at ~4s instead of ~7s.
+ */
+const FIRST_SETTLE_S = 0.1;
 
 /** How far the artwork leans toward the cursor, in px. Keep it small. */
 const TILT = 14;
+
+/** The shots the hero moves through, normalised and never empty when used. */
+const shots = (Array.isArray(site.heroShots) && site.heroShots.length > 0
+  ? site.heroShots
+  : [{ videoId: site.heroVideoId, start: site.heroVideoStart ?? 0 }]
+).filter((shot) => Boolean(shot.videoId));
+
+/**
+ * A background player: no chrome, no keyboard, no related videos, muted so it
+ * is allowed to autoplay, and reporting back over the JS API so we can tell
+ * buffering apart from playing.
+ */
+function embedSrc({ videoId, start }) {
+  const params = new URLSearchParams({
+    autoplay: '1',
+    mute: '1',
+    controls: '0',
+    modestbranding: '1',
+    rel: '0',
+    playsinline: '1',
+    disablekb: '1',
+    fs: '0',
+    iv_load_policy: '3',
+    cc_load_policy: '0',
+    loop: '1',
+    playlist: videoId,
+    start: String(Math.round(start ?? 0)),
+    enablejsapi: '1',
+  });
+  return `https://www.youtube-nocookie.com/embed/${videoId}?${params}`;
+}
 
 /**
  * The home page's opening frame.
@@ -47,8 +105,15 @@ const TILT = 14;
 function Hero() {
   const reduced = useReducedMotion();
   const sectionRef = useRef(null);
-  const frameRef = useRef(null);
+  // Two players, alternating: one on screen, one loading the next shot behind
+  // it. Indexed by slot, so slot 0 and slot 1 are interchangeable.
+  const frameRefs = [useRef(null), useRef(null)];
   const [videoReady, setVideoReady] = useState(false);
+  // Which slot is on screen, and what each slot is currently showing. Slot 1
+  // stays empty until the first shot change is queued, so the page opens with
+  // exactly one player loading.
+  const [visible, setVisible] = useState(0);
+  const [loaded, setLoaded] = useState([shots[0], null]);
 
   // --- cursor lean ---------------------------------------------------------
   const pointerX = useMotionValue(0);
@@ -78,20 +143,79 @@ function Hero() {
   const contentY = useTransform(scrollYProgress, [0, 1], [0, 90]);
   const contentOpacity = useTransform(scrollYProgress, [0, 0.65], [1, 0]);
 
-  // --- the looping clip ----------------------------------------------------
+  // --- the shot rotation ---------------------------------------------------
   const usingFile = Boolean(site.heroVideoFile);
-  const usingYouTube = !usingFile && Boolean(site.heroVideoId) && !reduced;
+  const usingYouTube = !usingFile && shots.length > 0 && !reduced;
 
   useEffect(() => {
     if (!usingYouTube) return undefined;
 
-    const start = site.heroVideoStart ?? 0;
-    // Latched while we're seeking back so the flood of time updates doesn't
-    // fire seekTo dozens of times; released once we've landed near the start.
-    let looping = false;
+    const hold = (site.heroShotSeconds ?? 11) * 1000;
+
+    // All of this is deliberately plain local state rather than React state:
+    // the message handler runs dozens of times a second and must read the
+    // current values, not the ones captured at its last render.
+    let onScreen = 0; // slot currently visible
+    let shotIndex = 0; // which shot that slot is showing
+    let incoming = null; // slot loading the next shot, or null
+    let started = false; // has the first shot ever appeared
+    let holdTimer = null;
+    let pauseTimer = null;
+    // What each slot was asked to play, so we can tell a settled player from
+    // one that is still buffering at the same timestamp, plus the last state
+    // and playhead each has reported.
+    const showing = [shots[0], null];
+    const state = [null, null];
+    const time = [0, 0];
+
+    const command = (slot, func, args = []) =>
+      frameRefs[slot].current?.contentWindow?.postMessage(
+        JSON.stringify({ event: 'command', func, args }),
+        '*'
+      );
+
+    // Hand the next shot to the off-screen player. Nothing changes on screen
+    // yet — we are only asking it to start buffering. It gets its turn in
+    // `reveal`, once it proves it is actually playing.
+    const queueNext = () => {
+      if (incoming !== null) return;
+      const slot = 1 - onScreen;
+      shotIndex = (shotIndex + 1) % shots.length;
+      incoming = slot;
+      showing[slot] = shots[shotIndex];
+      // Forget what this slot last reported. Its old playhead would clear the
+      // settled test on arrival and reveal a player that is still buffering.
+      state[slot] = null;
+      time[slot] = 0;
+      setLoaded((prev) => {
+        const next = [...prev];
+        next[slot] = shots[shotIndex];
+        return next;
+      });
+    };
+
+    const reveal = (slot) => {
+      const outgoing = onScreen;
+      onScreen = slot;
+      incoming = null;
+      setVisible(slot);
+      // Silence the outgoing player once it is fully hidden — leaving it
+      // running would pull a second video stream for no reason. It reloads
+      // from scratch when its turn comes round again.
+      //
+      // Well clear of the fade, not at the end of it: a paused player paints
+      // YouTube's big play/prev/next overlay, and at exactly FADE_MS that
+      // overlay lands on an element still a few percent visible, which shows
+      // up as ghost icons over the new shot.
+      pauseTimer = setTimeout(() => command(outgoing, 'pauseVideo'), FADE_MS * 2);
+      holdTimer = setTimeout(queueNext, hold);
+    };
 
     const onMessage = (event) => {
-      if (event.source !== frameRef.current?.contentWindow) return;
+      const slot = frameRefs.findIndex(
+        (ref) => ref.current?.contentWindow === event.source
+      );
+      if (slot < 0) return;
 
       let data;
       try {
@@ -103,35 +227,46 @@ function Hero() {
       const info = data?.info;
       if (!info) return;
 
-      if (info.playerState === YT_PLAYING) setVideoReady(true);
+      // The player reports state and playhead in separate messages, so each
+      // slot's picture of itself is built up across them rather than read out
+      // of any single one.
+      if (typeof info.playerState === 'number') state[slot] = info.playerState;
+      if (typeof info.currentTime === 'number') time[slot] = info.currentTime;
 
-      // Pre-empt the endscreen: once we're within LOOP_TAIL of the end, seek
-      // straight back to the start rather than letting the clip run into the
-      // "up next" cards YouTube overlays at the tail.
-      const { currentTime, duration } = info;
-      if (typeof currentTime === 'number' && duration > 0) {
-        if (!looping && currentTime >= duration - LOOP_TAIL) {
-          looping = true;
-          frameRef.current?.contentWindow?.postMessage(
-            JSON.stringify({ event: 'command', func: 'seekTo', args: [start, true] }),
-            '*'
-          );
-        } else if (looping && currentTime < start + 2) {
-          looping = false;
-        }
+      const start = showing[slot]?.start ?? 0;
+      // The one test that matters: is this player past its own start point and
+      // still playing? Then it has decoded frames and can be shown without a
+      // buffering flash. The bar is lower for the opening shot — see
+      // FIRST_SETTLE_S.
+      const bar = started ? SETTLE_S : FIRST_SETTLE_S;
+      const settled = state[slot] === YT_PLAYING && time[slot] > start + bar;
+      if (!settled) return;
+
+      if (!started && slot === onScreen) {
+        started = true;
+        setVideoReady(true);
+        holdTimer = setTimeout(queueNext, hold);
+      } else if (slot === incoming) {
+        reveal(slot);
       }
     };
 
     window.addEventListener('message', onMessage);
-    return () => window.removeEventListener('message', onMessage);
+    return () => {
+      window.removeEventListener('message', onMessage);
+      clearTimeout(holdTimer);
+      clearTimeout(pauseTimer);
+    };
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- frameRefs are stable
   }, [usingYouTube]);
 
-  const handleFrameLoad = () => {
-    frameRef.current?.contentWindow?.postMessage(
-      JSON.stringify({ event: 'listening', id: site.heroVideoId }),
+  // Each player has to be told to report back; the id is echoed on every
+  // message but we route by source window, so it only needs to be unique.
+  const handleFrameLoad = (slot) => () =>
+    frameRefs[slot].current?.contentWindow?.postMessage(
+      JSON.stringify({ event: 'listening', id: `hero-${slot}` }),
       '*'
     );
-  };
 
   /**
    * The hero's content column, rendered twice — once inside the blended
@@ -175,7 +310,10 @@ function Hero() {
         initial={reduced ? { opacity: 0 } : { opacity: 0, y: 8 }}
         animate={{ opacity: 1, y: 0 }}
         transition={{ duration: 0.5, delay: 0.15, ease: EASE }}
-        className={`mt-6 text-base sm:text-lg md:text-xl tracking-[0.22em] uppercase ${
+        // `mx-auto` is load-bearing: index.css caps every <p> at 65ch, so
+        // without it this box is narrower than the column and sits flush left
+        // — the text centres inside the box and lands left of the page.
+        className={`mt-6 mx-auto text-base sm:text-lg md:text-xl tracking-[0.22em] uppercase ${
           showHeadline ? 'invisible' : 'text-white/85'
         }`}
       >
@@ -200,7 +338,7 @@ function Hero() {
             tabIndex={showHeadline ? -1 : undefined}
             className="group bg-primary text-black hover:bg-primary/90 px-8 py-6 text-base font-bold tracking-wide active:scale-[0.98] transition-all duration-300"
           >
-            BOOK A CLASS
+            BOOK AN APPOINTMENT
             <ArrowRight className="ml-2 h-4 w-4 transition-transform duration-300 group-hover:translate-x-1" />
           </Button>
         </Link>
@@ -238,8 +376,8 @@ function Hero() {
         // Oversized so leaning and scaling never expose an edge.
         className="absolute -inset-[3%] z-0"
       >
-        {/* The still is only a fallback now — for reduced-motion visitors and
-            for the case where no clip is configured. When a video is set it
+        {/* The still is only a fallback — for reduced-motion visitors and for
+            the case where no clip is configured. When a video is set the hero
             goes straight to footage rather than showing a photo first. */}
         {!usingYouTube && !usingFile && (
           <img
@@ -256,7 +394,6 @@ function Hero() {
             muted
             loop
             playsInline
-            poster={site.images.hero}
             onPlaying={() => setVideoReady(true)}
             className="absolute inset-0 w-full h-full object-cover"
           />
@@ -269,28 +406,50 @@ function Hero() {
               videoReady ? 'opacity-100' : 'opacity-0'
             }`}
           >
-            {/* A 16:9 player can't "object-fit: cover", so size it off the
-                larger axis and centre it: whichever way the window is shaped,
-                the frame is always at least as big as the section. */}
-            <iframe
-              ref={frameRef}
-              onLoad={handleFrameLoad}
-              title=""
-              tabIndex={-1}
-              src={`https://www.youtube-nocookie.com/embed/${site.heroVideoId}?autoplay=1&mute=1&controls=0&modestbranding=1&rel=0&playsinline=1&disablekb=1&fs=0&iv_load_policy=3&cc_load_policy=0&loop=1&playlist=${site.heroVideoId}&start=${site.heroVideoStart ?? 0}&enablejsapi=1`}
-              allow="autoplay; encrypted-media"
-              // Scaled up so YouTube's own furniture — the watermark and the
-              // "More videos" strip it shows whenever the player isn't actively
-              // playing — sits outside the visible area.
-              className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[177.78vh] h-[56.25vw] min-w-full min-h-full scale-[1.28] pointer-events-none"
-              // eslint-disable-next-line react/no-unknown-property -- newer than the rule's attribute list
-              credentialless=""
-            />
+            {/* The two players sit on top of each other and swap by opacity,
+                so a shot change is a dissolve between two already-decoded
+                pictures — the incoming one has been playing behind the
+                outgoing one for a second or two by the time it appears.
 
-            {/* A transparent shield laid over the player. The iframe is already
-                pointer-events-none, but this guarantees no cursor or tap ever
-                lands on YouTube's surface, so its hover/tap controls — the
-                play/pause overlay and the prev/next affordances — never wake. */}
+                `key` on the src forces a fresh iframe per shot: reusing the
+                element would leave the old video's last frame on screen while
+                the new one negotiates, which is the flicker we're avoiding. */}
+            {loaded.map((shot, slot) =>
+              shot ? (
+                <div
+                  key={`${slot}-${shot.videoId}-${shot.start}`}
+                  style={{ transitionDuration: `${FADE_MS}ms` }}
+                  className={`absolute inset-0 transition-opacity ease-in-out ${
+                    visible === slot ? 'opacity-100' : 'opacity-0'
+                  }`}
+                >
+                  {/* A 16:9 player can't "object-fit: cover", so size it off
+                      the larger axis and centre it: whichever way the window is
+                      shaped, the frame is always at least as big as the
+                      section. */}
+                  <iframe
+                    ref={frameRefs[slot]}
+                    onLoad={handleFrameLoad(slot)}
+                    title=""
+                    tabIndex={-1}
+                    src={embedSrc(shot)}
+                    allow="autoplay; encrypted-media"
+                    // Scaled up so YouTube's own furniture — the watermark and
+                    // the "More videos" strip it shows whenever the player
+                    // isn't actively playing — sits outside the visible area.
+                    className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[177.78vh] h-[56.25vw] min-w-full min-h-full scale-[1.28] pointer-events-none"
+                    // eslint-disable-next-line react/no-unknown-property -- newer than the rule's attribute list
+                    credentialless=""
+                  />
+                </div>
+              ) : null
+            )}
+
+            {/* A transparent shield laid over the players. The iframes are
+                already pointer-events-none, but this guarantees no cursor or
+                tap ever lands on YouTube's surface, so its hover/tap controls —
+                the play/pause overlay and the prev/next affordances — never
+                wake. */}
             <div className="absolute inset-0 z-[1]" aria-hidden="true" />
           </div>
         )}
@@ -332,7 +491,7 @@ function Hero() {
             uneven widths of these two labels can't shove it off-centre, the
             way justify-between with a middle child does. */}
         <div className="hidden sm:flex items-end justify-between gap-6 text-[10px] sm:text-[11px] uppercase tracking-[0.3em] text-white/55">
-          <span>Choreography &amp; Dance Direction</span>
+          <span>Co-founder &amp; Director</span>
           <span>{site.owner}</span>
         </div>
 

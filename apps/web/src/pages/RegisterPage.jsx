@@ -21,6 +21,7 @@ import Footer from '@/components/Footer.jsx';
 import FormField from '@/components/FormField.jsx';
 import Reveal from '@/components/Reveal.jsx';
 import KineticHeadline from '@/components/KineticHeadline.jsx';
+import ThreeYs from '@/components/ThreeYs.jsx';
 import { site } from '@/data/site';
 import { EASE } from '@/lib/motion';
 
@@ -32,6 +33,9 @@ const formSchema = z.object({
   countryCode: z.string().min(1, 'Please select a country code'),
   location: z.string().min(1, 'Please select your location'),
   updatesConsent: z.boolean(),
+  // Honeypot. Declared because the zod resolver strips keys it does not know
+  // about, which would quietly drop it before it ever reached the server.
+  website: z.string().optional(),
 });
 
 /**
@@ -47,13 +51,12 @@ const steps = [
   { id: 'confirm', title: 'Ready to move?', fields: [] },
 ];
 
-const locations = ['Mumbai', 'Delhi', 'Bangalore', 'Chennai', 'Kolkata', 'Other'];
-const countryCodes = [
-  { value: '+1', label: '+1 (US)' },
-  { value: '+44', label: '+44 (UK)' },
-  { value: '+91', label: '+91 (IN)' },
-  { value: '+61', label: '+61 (AU)' },
-];
+/* Classes run in Delhi and nowhere else for now, so the form offers exactly
+   that and an Indian dialling code — a menu of cities he doesn't teach in
+   invites registrations he has to turn down. Both stay as selects rather than
+   fixed labels so adding a second city later is a one-line change. */
+const locations = ['Delhi'];
+const countryCodes = [{ value: '+91', label: '+91 (IN)' }];
 
 function RegisterPage() {
   const reduced = useReducedMotion();
@@ -76,9 +79,12 @@ function RegisterPage() {
       lastName: '',
       email: '',
       phone: '',
-      countryCode: '+1',
-      location: '',
+      // Both fields have a single option, so they start filled rather than
+      // making someone open a menu to pick the only thing in it.
+      countryCode: '+91',
+      location: 'delhi',
       updatesConsent: false,
+      website: '',
     },
   });
 
@@ -99,12 +105,36 @@ function RegisterPage() {
 
   const onSubmit = async (data) => {
     setIsSubmitting(true);
-    // No backend on this site yet — this stands in for the real POST.
-    await new Promise((resolve) => setTimeout(resolve, 1200));
-    console.log('Form data:', data);
-    setIsSubmitting(false);
-    setDone(true);
-    toast.success('Registration submitted successfully');
+
+    try {
+      if (!site.registrationEndpoint) throw new Error('offline');
+
+      const response = await fetch(site.registrationEndpoint, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(data),
+      });
+
+      // A misconfigured host answers a missing .php with the SPA's index.html
+      // — a 200 full of HTML. Parsing the body is what tells a real success
+      // apart from that, so the success screen can't be shown for a
+      // registration that went nowhere.
+      const result = await response.json().catch(() => null);
+      if (!response.ok || !result?.ok) {
+        throw new Error(result?.error || 'Something went wrong on our end.');
+      }
+
+      setDone(true);
+      toast.success('Registration submitted successfully');
+    } catch (error) {
+      toast.error(
+        error.message === 'offline'
+          ? `Registrations are closed right now — please email ${site.contact.email}.`
+          : `${error.message} You can also email ${site.contact.email}.`
+      );
+    } finally {
+      setIsSubmitting(false);
+    }
   };
 
   // Steps slide in from the direction of travel, so going back feels like
@@ -140,11 +170,6 @@ function RegisterPage() {
                   text="Dance *Extravaganza*"
                   className="text-4xl sm:text-5xl font-black leading-tight"
                 />
-                <Reveal delay={0.2}>
-                  <p className="mt-4 text-muted-foreground mx-auto">
-                    Workshops with {site.owner}. Three quick questions and you&rsquo;re in.
-                  </p>
-                </Reveal>
               </div>
 
               <Reveal>
@@ -230,6 +255,19 @@ function RegisterPage() {
                               }
                             }}
                           >
+                            {/* Honeypot. Hidden from sight, from screen readers
+                                and from autofill, so only a bot filling every
+                                field it finds will put anything in it — which
+                                is what the server checks. Cheaper and less
+                                hostile than a CAPTCHA. */}
+                            <input
+                              type="text"
+                              tabIndex={-1}
+                              autoComplete="off"
+                              aria-hidden="true"
+                              className="hidden"
+                              {...register('website')}
+                            />
                             {step === 0 && (
                               <>
                                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-5">
@@ -416,6 +454,17 @@ function RegisterPage() {
                   </a>
                 </p>
               </Reveal>
+            </div>
+          </section>
+
+          {/* ---------------------------------------------------------------
+              The same three promises the home page makes, repeated under the
+              form. This is where the last hesitation lives — the form asks for
+              a phone number, and this answers what happens after.
+              --------------------------------------------------------------- */}
+          <section className="section-spacing bg-card/40 border-t border-border/60">
+            <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+              <ThreeYs />
             </div>
           </section>
         </main>

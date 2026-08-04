@@ -187,8 +187,10 @@ input, textarea, select {
 
 @keyframes marquee-scroll {
   from { transform: translate3d(0, 0, 0); }
-  /* One full run — the duplicate run has already taken its place. */
-  to { transform: translate3d(-50%, 0, 0); }
+  /* Exactly one run's width, set by the component from the number of copies it
+     had to render — by then the next identical run is sitting where this one
+     started, so the reset is invisible. */
+  to { transform: translate3d(var(--marquee-shift, -50%), 0, 0); }
 }
 
 /* A scroll container that still scrolls but shows no bar — used for the
