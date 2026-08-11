@@ -34,7 +34,7 @@ export const site = {
    * Set to null to take the form offline: it will then tell people to email
    * instead of accepting details it cannot deliver.
    */
-  registrationEndpoint: '/api/register.php',
+  registrationEndpoint: 'https://formspree.io/f/xaqrrbvr',
 
   social: {
     youtube: 'https://www.youtube.com/@AmanAdhikariDance',

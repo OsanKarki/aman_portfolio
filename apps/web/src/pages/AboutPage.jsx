@@ -61,16 +61,10 @@ function AboutPage() {
                   </Reveal>
                 </div>
 
-                <div className="lg:col-span-7 lg:pt-6">
-                  <Reveal>
-                    <span className="text-xs font-semibold uppercase tracking-[0.3em] text-primary">
-                      The journey
-                    </span>
-                  </Reveal>
-
+                <div className="lg:col-span-7">
                   <KineticHeadline
                     text="The *Vision* Behind The *Lens*"
-                    className="mt-5 text-5xl sm:text-6xl font-black"
+                    className="mt-0 text-4xl sm:text-5xl lg:text-[40px] xl:text-[46px] font-black leading-tight lg:whitespace-nowrap"
                   />
 
                   <div className="mt-12 space-y-8">
@@ -88,13 +82,13 @@ function AboutPage() {
 
                     <Reveal variants={riseBlur} delay={0.15}>
                       <p className="text-lg sm:text-xl text-muted-foreground leading-relaxed">
-                        With over a decade of experience spanning Bollywood productions, cinematic short films (God's Plan, Chikiri Chikiri), and international stages, Aman bridges the gap between raw choreographic energy and film direction.
+                        With a sharp focus on visual storytelling, cinematic short films (God’s Plan, Chikiri Chikiri), and high-energy stage performances, Aman bridges the gap between raw choreographic energy and camera direction.
                       </p>
                     </Reveal>
 
                     <Reveal variants={riseBlur} delay={0.2}>
                       <p className="text-lg sm:text-xl text-muted-foreground leading-relaxed">
-                        Whether directing choreography for a camera crew, consulting performing artists on their visual identity, or providing exclusive private coaching for discerning clients in Delhi, The Dance Director delivers authority, precision, and artistry.
+                        Whether directing movement for camera crews, consulting artists on their visual identity, or providing exclusive private coaching for discerning clients in Delhi, The Dance Director delivers authority, precision, and artistry.
                       </p>
                     </Reveal>
 

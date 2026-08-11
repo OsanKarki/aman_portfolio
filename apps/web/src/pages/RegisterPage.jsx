@@ -26,37 +26,24 @@ import { site } from '@/data/site';
 import { EASE } from '@/lib/motion';
 
 const formSchema = z.object({
-  firstName: z.string().min(2, 'First name must be at least 2 characters'),
-  lastName: z.string().min(2, 'Last name must be at least 2 characters'),
+  fullName: z.string().min(2, 'Full name must be at least 2 characters'),
   email: z.string().email('Please enter a valid email address'),
   phone: z.string().min(10, 'Please enter a valid phone number'),
-  countryCode: z.string().min(1, 'Please select a country code'),
-  location: z.string().min(1, 'Please select your location'),
-  updatesConsent: z.boolean(),
-  // Honeypot. Declared because the zod resolver strips keys it does not know
-  // about, which would quietly drop it before it ever reached the server.
-  website: z.string().optional(),
+  location: z.enum(['Greater Kailash 1', 'Greater Kailash 2', 'Defence Colony', 'Lajpat Nagar 3']),
+  goals: z.array(z.string()).min(1, 'Please select at least one goal'),
+  musicStyle: z.string().optional(),
+  timings: z.array(z.string()).optional(),
+  sessionFormat: z.string(),
+  website: z.string().optional(), // Honeypot
 });
 
 /**
- * Three short steps instead of one long form.
- *
- * The fields are identical to the original single-page version — they're just
- * released a few at a time. A form that shows three inputs reads as quick;
- * the same nine inputs stacked read as a chore, and people leave.
+ * Two short steps instead of one long form.
  */
 const steps = [
-  { id: 'you', title: 'Who are you?', fields: ['firstName', 'lastName', 'email'] },
-  { id: 'reach', title: 'How do we reach you?', fields: ['phone', 'countryCode', 'location'] },
-  { id: 'confirm', title: 'Ready to move?', fields: [] },
+  { id: 'contact', title: 'Contact & Location', fields: ['fullName', 'phone', 'email', 'location'] },
+  { id: 'goals', title: 'Goals & Preferences', fields: [] },
 ];
-
-/* Classes run in Delhi and nowhere else for now, so the form offers exactly
-   that and an Indian dialling code — a menu of cities he doesn't teach in
-   invites registrations he has to turn down. Both stay as selects rather than
-   fixed labels so adding a second city later is a one-line change. */
-const locations = ['Delhi'];
-const countryCodes = [{ value: '+91', label: '+91 (IN)' }];
 
 function RegisterPage() {
   const reduced = useReducedMotion();
@@ -74,16 +61,16 @@ function RegisterPage() {
     trigger,
   } = useForm({
     resolver: zodResolver(formSchema),
+    mode: 'onChange',
     defaultValues: {
-      firstName: '',
-      lastName: '',
+      fullName: '',
       email: '',
       phone: '',
-      // Both fields have a single option, so they start filled rather than
-      // making someone open a menu to pick the only thing in it.
-      countryCode: '+91',
-      location: 'delhi',
-      updatesConsent: false,
+      location: 'Greater Kailash 1',
+      goals: ['Personal Skill & Style Refinement'],
+      musicStyle: '',
+      timings: [],
+      sessionFormat: 'At-Home Private Session (Your Space)',
       website: '',
     },
   });
@@ -111,7 +98,10 @@ function RegisterPage() {
 
       const response = await fetch(site.registrationEndpoint, {
         method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
+        headers: { 
+          'Content-Type': 'application/json',
+          'Accept': 'application/json'
+        },
         body: JSON.stringify(data),
       });
 
@@ -148,10 +138,10 @@ function RegisterPage() {
   return (
     <>
       <Helmet>
-        <title>Register - Dance Extravaganza by The Dance Director</title>
+        <title>Private Coaching Inquiry | The Dance Director</title>
         <meta
           name="description"
-          content="Register for our Dance Extravaganza workshop. Early bird offer - first 5 registrations get 25% off."
+          content="Inquire about bespoke private coaching and movement directing with Aman Adhikari in South Delhi-NCR."
         />
       </Helmet>
 
@@ -159,17 +149,16 @@ function RegisterPage() {
         <Header />
 
         <main className="flex-1">
-          <div className="bg-primary text-black py-3 text-center text-sm font-bold tracking-wide">
-            Early Bird Offer — first 5 registrations get 25% off
-          </div>
-
           <section className="section-spacing">
             <div className="max-w-2xl mx-auto px-4 sm:px-6 lg:px-8">
               <div className="text-center mb-10">
                 <KineticHeadline
-                  text="Dance *Extravaganza*"
+                  text="Private Coaching *Inquiry*"
                   className="text-4xl sm:text-5xl font-black leading-tight"
                 />
+                <p className="mt-3 text-muted-foreground text-sm tracking-wide uppercase font-semibold">
+                  Bespoke Movement Directing • South Delhi-NCR
+                </p>
               </div>
 
               <Reveal>
@@ -207,12 +196,11 @@ function RegisterPage() {
                           </motion.div>
 
                           <h2 className="mt-7 text-3xl font-black">
-                            You&rsquo;re in, {values.firstName || 'dancer'}.
-                          </h2>
+                             You&rsquo;re in, {values.fullName?.split(' ')[0] || 'dancer'}.
+                           </h2>
                           <p className="mt-4 text-muted-foreground mx-auto">
-                            We&rsquo;ve got your registration. Look out for an email at{' '}
-                            <span className="text-foreground font-medium">{values.email}</span>{' '}
-                            with dates and studio details.
+                            We&rsquo;ve got your inquiry. Aman Adhikari and team will review your vision and reach out to you shortly at{' '}
+                            <span className="text-foreground font-medium">{values.email}</span>.
                           </p>
 
                           <Link to="/work-of-art" className="inline-block mt-8">
@@ -270,84 +258,58 @@ function RegisterPage() {
                             />
                             {step === 0 && (
                               <>
+                                <FormField
+                                  label="Full Name"
+                                  required
+                                  placeholder="e.g., Ananya Sharma"
+                                  error={errors.fullName?.message}
+                                  {...register('fullName')}
+                                />
                                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-5">
                                   <FormField
-                                    label="First Name"
+                                    label="Phone / WhatsApp"
+                                    type="tel"
                                     required
-                                    error={errors.firstName?.message}
-                                    {...register('firstName')}
+                                    placeholder="+91 98765 43210"
+                                    error={errors.phone?.message}
+                                    {...register('phone')}
                                   />
                                   <FormField
-                                    label="Last Name"
+                                    label="Email Address"
+                                    type="email"
                                     required
-                                    error={errors.lastName?.message}
-                                    {...register('lastName')}
+                                    placeholder="ananya@example.com"
+                                    error={errors.email?.message}
+                                    {...register('email')}
                                   />
                                 </div>
-                                <FormField
-                                  label="Email Address"
-                                  type="email"
-                                  required
-                                  error={errors.email?.message}
-                                  {...register('email')}
-                                />
-                              </>
-                            )}
-
-                            {step === 1 && (
-                              <>
                                 <div className="space-y-2">
-                                  <label className="text-sm font-medium">
-                                    Phone Number
-                                    <span className="text-destructive ml-1">*</span>
+                                  <label className="text-sm font-semibold">
+                                    Preferred South Delhi Location <span className="text-destructive">*</span>
                                   </label>
-                                  <div className="grid grid-cols-3 gap-4">
-                                    <Select
-                                      onValueChange={(value) => setValue('countryCode', value)}
-                                      defaultValue={values.countryCode}
-                                    >
-                                      <SelectTrigger className="bg-input text-foreground">
-                                        <SelectValue />
-                                      </SelectTrigger>
-                                      <SelectContent>
-                                        {countryCodes.map((c) => (
-                                          <SelectItem key={c.value} value={c.value}>
-                                            {c.label}
-                                          </SelectItem>
-                                        ))}
-                                      </SelectContent>
-                                    </Select>
-                                    <div className="col-span-2">
-                                      <FormField
-                                        error={errors.phone?.message}
-                                        {...register('phone')}
-                                      />
-                                    </div>
+                                  <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
+                                    {[
+                                      { value: 'Greater Kailash 1', label: 'GK 1' },
+                                      { value: 'Greater Kailash 2', label: 'GK 2' },
+                                      { value: 'Defence Colony', label: 'Defence Col.' },
+                                      { value: 'Lajpat Nagar 3', label: 'Lajpat Nagar 3' },
+                                    ].map((loc) => (
+                                      <button
+                                        key={loc.value}
+                                        type="button"
+                                        onClick={() => setValue('location', loc.value)}
+                                        className={`px-4 py-3 rounded-xl border text-center text-sm transition-all duration-300 font-semibold ${
+                                          values.location === loc.value
+                                            ? 'border-primary bg-primary/5 text-primary'
+                                            : 'border-border bg-card/65 text-muted-foreground hover:border-muted-foreground/60'
+                                        }`}
+                                      >
+                                        {loc.label}
+                                      </button>
+                                    ))}
                                   </div>
-                                </div>
-
-                                <div className="space-y-2">
-                                  <label className="text-sm font-medium">
-                                    Location
-                                    <span className="text-destructive ml-1">*</span>
-                                  </label>
-                                  <Select
-                                    onValueChange={(value) => setValue('location', value)}
-                                    defaultValue={values.location || undefined}
-                                  >
-                                    <SelectTrigger className="bg-input text-foreground">
-                                      <SelectValue placeholder="Select your location" />
-                                    </SelectTrigger>
-                                    <SelectContent>
-                                      {locations.map((city) => (
-                                        <SelectItem key={city} value={city.toLowerCase()}>
-                                          {city}
-                                        </SelectItem>
-                                      ))}
-                                    </SelectContent>
-                                  </Select>
                                   {errors.location && (
-                                    <p className="text-sm text-destructive">
+                                    <p className="text-xs text-destructive">
                                       {errors.location.message}
                                     </p>
                                   )}
@@ -355,46 +317,97 @@ function RegisterPage() {
                               </>
                             )}
 
-                            {step === 2 && (
+                            {step === 1 && (
                               <>
-                                {/* A plain recap so nobody has to click back
-                                    to remember what they typed. */}
-                                <dl className="rounded-xl border border-border bg-background/50 divide-y divide-border">
-                                  {[
-                                    ['Name', `${values.firstName} ${values.lastName}`.trim()],
-                                    ['Email', values.email],
-                                    ['Phone', `${values.countryCode} ${values.phone}`.trim()],
-                                    ['Location', values.location],
-                                  ].map(([label, value]) => (
-                                    <div
-                                      key={label}
-                                      className="flex items-baseline justify-between gap-4 px-4 py-3"
-                                    >
-                                      <dt className="text-xs uppercase tracking-[0.18em] text-muted-foreground">
-                                        {label}
-                                      </dt>
-                                      <dd className="text-sm font-medium text-right capitalize">
-                                        {value || '—'}
-                                      </dd>
-                                    </div>
-                                  ))}
-                                </dl>
-
-                                <div className="flex items-start space-x-3">
-                                  <Checkbox
-                                    id="updates"
-                                    checked={values.updatesConsent}
-                                    onCheckedChange={(checked) =>
-                                      setValue('updatesConsent', Boolean(checked))
-                                    }
-                                    className="mt-0.5"
-                                  />
-                                  <label
-                                    htmlFor="updates"
-                                    className="text-sm text-muted-foreground leading-snug cursor-pointer"
-                                  >
-                                    Email me about upcoming workshops and performances.
+                                <div className="space-y-2">
+                                  <label className="text-sm font-semibold">
+                                    Personal Goals (Select all that apply) <span className="text-destructive">*</span>
                                   </label>
+                                  <div className="grid grid-cols-1 gap-2.5">
+                                    {[
+                                      'Personal Skill & Style Refinement',
+                                      'Fitness, Movement & Confidence',
+                                      'Camera-Ready Reel & Social Content Directing',
+                                      'Bespoke Wedding / Event Performance',
+                                      'Artist Identity & Stage Presence',
+                                    ].map((goal) => {
+                                      const isChecked = values.goals?.includes(goal);
+                                      return (
+                                        <button
+                                          key={goal}
+                                          type="button"
+                                          onClick={() => {
+                                            const current = values.goals || [];
+                                            const next = current.includes(goal)
+                                              ? current.filter((g) => g !== goal)
+                                              : [...current, goal];
+                                            setValue('goals', next);
+                                          }}
+                                          className={`px-4 py-3 rounded-xl border text-left text-sm transition-all duration-300 font-semibold ${
+                                            isChecked
+                                              ? 'border-primary bg-primary/5 text-primary'
+                                              : 'border-border bg-card/65 text-muted-foreground hover:border-muted-foreground/60'
+                                          }`}
+                                        >
+                                          ✦ {goal}
+                                        </button>
+                                      );
+                                    })}
+                                  </div>
+                                  {errors.goals && (
+                                    <p className="text-xs text-destructive">
+                                      {errors.goals.message}
+                                    </p>
+                                  )}
+                                </div>
+
+                                <FormField
+                                  label="Preferred Style / Music Vision (The 3 Y's)"
+                                  placeholder="e.g., Commercial, Contemporary, Urban, Bollywood Fusion"
+                                  error={errors.musicStyle?.message}
+                                  {...register('musicStyle')}
+                                />
+
+                                <div className="space-y-2">
+                                  <label className="text-sm font-semibold">
+                                    Preferred Days & Time Slots (Select all that apply)
+                                  </label>
+                                  <div className="grid grid-cols-3 gap-3">
+                                    {[
+                                      { value: 'Weekday Mornings', label: 'Weekday AM' },
+                                      { value: 'Weekday Evenings', label: 'Weekday PM' },
+                                      { value: 'Weekends', label: 'Weekends' },
+                                    ].map((time) => {
+                                      const isChecked = values.timings?.includes(time.value);
+                                      return (
+                                        <button
+                                          key={time.value}
+                                          type="button"
+                                          onClick={() => {
+                                            const current = values.timings || [];
+                                            const next = current.includes(time.value)
+                                              ? current.filter((t) => t !== time.value)
+                                              : [...current, time.value];
+                                            setValue('timings', next);
+                                          }}
+                                          className={`px-4 py-3 rounded-xl border text-center text-sm transition-all duration-300 font-semibold ${
+                                            isChecked
+                                              ? 'border-primary bg-primary/5 text-primary'
+                                              : 'border-border bg-card/65 text-muted-foreground hover:border-muted-foreground/60'
+                                          }`}
+                                        >
+                                          {time.label}
+                                        </button>
+                                      );
+                                    })}
+                                  </div>
+                                </div>
+
+                                <div className="space-y-2">
+                                  <label className="text-sm font-semibold">Session Format</label>
+                                  <div className="bg-input border border-primary text-primary px-4 py-3.5 rounded-xl font-semibold text-sm flex items-center gap-2">
+                                    🏠 At-Home Private Session (Your Space)
+                                  </div>
                                 </div>
                               </>
                             )}
@@ -430,7 +443,7 @@ function RegisterPage() {
                                   disabled={isSubmitting}
                                   className="group flex-1 bg-primary text-black hover:bg-primary/90 py-6 font-bold tracking-wide active:scale-[0.99] transition-all duration-300 disabled:opacity-60"
                                 >
-                                  {isSubmitting ? 'SUBMITTING…' : 'COMPLETE REGISTRATION'}
+                                  {isSubmitting ? 'SUBMITTING…' : 'SUBMIT INQUIRY'}
                                   {!isSubmitting && <Check className="ml-2 h-4 w-4" />}
                                 </Button>
                               )}
