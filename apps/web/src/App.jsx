@@ -8,6 +8,8 @@ import HomePage from './pages/HomePage.jsx';
 import AboutPage from './pages/AboutPage.jsx';
 import WorkOfArtPage from './pages/WorkOfArtPage.jsx';
 import RegisterPage from './pages/RegisterPage.jsx';
+import MagazinePage from './pages/MagazinePage.jsx';
+import ArticlePage from './pages/ArticlePage.jsx';
 import NotFoundPage from './pages/NotFoundPage.jsx';
 import ErrorBoundary from './components/ErrorBoundary.jsx';
 import { EASE } from './lib/motion';
@@ -42,6 +44,8 @@ function AnimatedRoutes() {
         <Route path="/about" element={<AboutPage />} />
         <Route path="/work-of-art" element={<WorkOfArtPage />} />
         <Route path="/register" element={<RegisterPage />} />
+        <Route path="/magazine" element={<MagazinePage />} />
+        <Route path="/magazine/:id" element={<ArticlePage />} />
         {/* Catch-all. Without it an unmatched path renders nothing at all,
             because the header and footer live inside the pages. */}
         <Route path="*" element={<NotFoundPage />} />
