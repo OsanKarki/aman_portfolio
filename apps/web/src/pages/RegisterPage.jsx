@@ -138,7 +138,7 @@ function RegisterPage() {
   return (
     <>
       <Helmet>
-        <title>Private Coaching Inquiry | The Dance Director</title>
+        <title>Private Coaching Registration | The Dance Director</title>
         <meta
           name="description"
           content="Inquire about bespoke private coaching and movement directing with Aman Adhikari in South Delhi-NCR."
@@ -153,7 +153,7 @@ function RegisterPage() {
             <div className="max-w-2xl mx-auto px-4 sm:px-6 lg:px-8">
               <div className="text-center mb-10">
                 <KineticHeadline
-                  text="Private Coaching *Inquiry*"
+                  text="Private Coaching *Registration*"
                   className="text-4xl sm:text-5xl font-black leading-tight"
                 />
                 <p className="mt-3 text-muted-foreground text-sm tracking-wide uppercase font-semibold">
@@ -199,7 +199,7 @@ function RegisterPage() {
                              You&rsquo;re in, {values.fullName?.split(' ')[0] || 'dancer'}.
                            </h2>
                           <p className="mt-4 text-muted-foreground mx-auto">
-                            We&rsquo;ve got your inquiry. Aman Adhikari and team will review your vision and reach out to you shortly at{' '}
+                            We&rsquo;ve got your registration. Aman Adhikari and team will review your vision and reach out to you shortly at{' '}
                             <span className="text-foreground font-medium">{values.email}</span>.
                           </p>
 
@@ -443,7 +443,7 @@ function RegisterPage() {
                                   disabled={isSubmitting}
                                   className="group flex-1 bg-primary text-black hover:bg-primary/90 py-6 font-bold tracking-wide active:scale-[0.99] transition-all duration-300 disabled:opacity-60"
                                 >
-                                  {isSubmitting ? 'SUBMITTING…' : 'SUBMIT INQUIRY'}
+                                  {isSubmitting ? 'SUBMITTING…' : 'SUBMIT REGISTRATION'}
                                   {!isSubmitting && <Check className="ml-2 h-4 w-4" />}
                                 </Button>
                               )}
