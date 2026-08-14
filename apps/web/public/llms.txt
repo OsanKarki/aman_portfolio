@@ -1,6 +1,7 @@
 ## Pages
 - [About Aman Adhikari - The Dance Director](/about): Meet Aman Adhikari, co-founder and director. Passionate about choreography and dance direction.
-- [Page not found —](/notfound): No description available
+- [Magazine | The Dance Director](/magazine): Insights, articles, and thoughts on dance, cinema, and modern choreography by Aman Adhikari.
+- [Page not found —](/*): No description available
 - [Private Coaching Registration | The Dance Director](/register): Inquire about bespoke private coaching and movement directing with Aman Adhikari in South Delhi-NCR.
-- [The Dance Director - Your Dance is Your Cinema](/home): Transform your passion into performance with The Dance Director. Professional choreography and dance direction services.
-- [Work of Art - The Dance Director](/workofart): Explore our portfolio of dance performances and choreography. From God
+- [The Dance Director - Your Dance is Your Cinema](/): Transform your passion into performance with The Dance Director. Professional choreography and dance direction services.
+- [Work of Art - The Dance Director](/work-of-art): Explore our portfolio of dance performances and choreography. From God's Plan to Ramuloo Ramulaa, witness artistry in motion.

@@ -18,13 +18,13 @@ const CLEAN_CONTENT_REGEX = {
 };
 
 const EXTRACTION_REGEX = {
-	route: /<Route\s+[^>]*>/g,
+	route: /<Route\s+[^>]*element=\{.*?\}\s*\/>/g,
 	path: /path=["']([^"']+)["']/,
 	element: /element=\{<(\w+)[^}]*\/?\s*>\}/,
 	helmet: /<Helmet[^>]*?>([\s\S]*?)<\/Helmet>/i,
 	helmetTest: /<Helmet[\s\S]*?<\/Helmet>/i,
 	title: /<title[^>]*?>\s*(.*?)\s*<\/title>/i,
-	description: /<meta\s+name=["']description["']\s+content=["'](.*?)["']/i
+	description: /<meta\s+name=["']description["']\s+content="([^"]*)"/i
 };
 
 function cleanContent(content) {
@@ -103,9 +103,14 @@ function extractHelmetData(content, filePath, routes) {
 	const description = cleanText(descMatch?.[1]);
 
 	const fileName = path.basename(filePath, path.extname(filePath));
-	const url = routes.length && routes.has(fileName)
+	const url = routes.size && routes.has(fileName)
 		? routes.get(fileName)
 		: generateFallbackUrl(fileName);
+
+	// Skip dynamic routes with parameters
+	if (url && url.includes(':')) {
+		return null;
+	}
 
 	return {
 		url,
