@@ -17,6 +17,7 @@ const pages = [
   { name: 'Home', path: '/' },
   { name: 'About', path: '/about' },
   { name: 'Work of Art', path: '/work-of-art' },
+  { name: 'Magazine', path: '/magazine' },
   { name: 'Register', path: '/register' },
 ];
 
