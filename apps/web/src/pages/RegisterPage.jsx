@@ -154,7 +154,7 @@ function RegisterPage() {
               <div className="text-center mb-10">
                 <KineticHeadline
                   text="Private Coaching *Registration*"
-                  className="text-4xl sm:text-5xl font-black leading-tight"
+                  className="text-2xl xs:text-3xl sm:text-4xl md:text-5xl font-black leading-tight whitespace-nowrap"
                 />
                 <p className="mt-3 text-muted-foreground text-sm tracking-wide uppercase font-semibold">
                   Bespoke Movement Directing • South Delhi-NCR
