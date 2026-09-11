@@ -53,14 +53,37 @@ $phone      = clean($data['phone']      ?? '');
 $country    = clean($data['countryCode'] ?? '');
 $location   = clean($data['location']   ?? '');
 $consent    = !empty($data['updatesConsent']);
-// Hidden field, invisible to people and irresistible to bots. Anything in it
-// means the submission is automated, so accept it silently rather than
-// bouncing it — a bot told it failed simply tries again.
-$honeypot   = clean($data['website'] ?? '');
-
+// Honeypot check (_gotcha or legacy website field)
+$honeypot = clean($data['_gotcha'] ?? $data['website'] ?? '');
 if ($honeypot !== '') {
+    // Silent acceptance so bots do not retry with different parameters
     echo json_encode(['ok' => true]);
     exit;
+}
+
+// Optional Turnstile verification if secret key is present
+$turnstileToken = clean($data['cf-turnstile-response'] ?? '');
+$turnstileSecret = getenv('CF_TURNSTILE_SECRET_KEY') ?: '';
+if ($turnstileSecret !== '') {
+    if ($turnstileToken === '') {
+        fail(403, 'Bot verification required.');
+    }
+
+    $ch = curl_init('https://challenges.cloudflare.com/turnstile/v0/siteverify');
+    curl_setopt($ch, CURLOPT_RETURNTRANSFER, true);
+    curl_setopt($ch, CURLOPT_POST, true);
+    curl_setopt($ch, CURLOPT_POSTFIELDS, http_build_query([
+        'secret'   => $turnstileSecret,
+        'response' => $turnstileToken,
+        'remoteip' => $_SERVER['REMOTE_ADDR'] ?? '',
+    ]));
+    $res = curl_exec($ch);
+    curl_close($ch);
+
+    $verify = json_decode($res, true);
+    if (!($verify['success'] ?? false)) {
+        fail(403, 'Bot verification failed.');
+    }
 }
 
 if ($firstName === '' || $lastName === '') {
