@@ -1,4 +1,5 @@
-import React, { useState } from 'react';
+import React, { useState, useRef } from 'react';
+import { Turnstile } from '@marsidev/react-turnstile';
 import { Helmet } from 'react-helmet';
 import { Link } from 'react-router-dom';
 import { AnimatePresence, motion, useReducedMotion } from 'framer-motion';
@@ -34,7 +35,7 @@ const formSchema = z.object({
   musicStyle: z.string().optional(),
   timings: z.array(z.string()).optional(),
   sessionFormat: z.string(),
-  website: z.string().optional(), // Honeypot
+  _gotcha: z.string().optional(), // Honeypot for Formspree
 });
 
 /**
@@ -51,6 +52,8 @@ function RegisterPage() {
   const [direction, setDirection] = useState(1);
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [done, setDone] = useState(false);
+  const [turnstileToken, setTurnstileToken] = useState('');
+  const turnstileRef = useRef(null);
 
   const {
     register,
@@ -71,7 +74,7 @@ function RegisterPage() {
       musicStyle: '',
       timings: [],
       sessionFormat: 'At-Home Private Session (Your Space)',
-      website: '',
+      _gotcha: '',
     },
   });
 
@@ -96,19 +99,20 @@ function RegisterPage() {
     try {
       if (!site.registrationEndpoint) throw new Error('offline');
 
+      const payload = {
+        ...data,
+        'cf-turnstile-response': turnstileToken,
+      };
+
       const response = await fetch(site.registrationEndpoint, {
         method: 'POST',
         headers: { 
           'Content-Type': 'application/json',
           'Accept': 'application/json'
         },
-        body: JSON.stringify(data),
+        body: JSON.stringify(payload),
       });
 
-      // A misconfigured host answers a missing .php with the SPA's index.html
-      // — a 200 full of HTML. Parsing the body is what tells a real success
-      // apart from that, so the success screen can't be shown for a
-      // registration that went nowhere.
       const result = await response.json().catch(() => null);
       if (!response.ok || !result?.ok) {
         throw new Error(result?.error || 'Something went wrong on our end.');
@@ -117,6 +121,8 @@ function RegisterPage() {
       setDone(true);
       toast.success('Registration submitted successfully');
     } catch (error) {
+      turnstileRef.current?.reset();
+      setTurnstileToken('');
       toast.error(
         error.message === 'offline'
           ? `Registrations are closed right now — please email ${site.contact.email}.`
@@ -243,18 +249,22 @@ function RegisterPage() {
                               }
                             }}
                           >
-                            {/* Honeypot. Hidden from sight, from screen readers
-                                and from autofill, so only a bot filling every
-                                field it finds will put anything in it — which
-                                is what the server checks. Cheaper and less
-                                hostile than a CAPTCHA. */}
+                            {/* Honeypot. Off-screen positioning so bots that detect display:none still fill it, while humans never see it. */}
                             <input
                               type="text"
                               tabIndex={-1}
                               autoComplete="off"
                               aria-hidden="true"
-                              className="hidden"
-                              {...register('website')}
+                              style={{
+                                position: 'absolute',
+                                left: '-9999px',
+                                top: 0,
+                                width: '1px',
+                                height: '1px',
+                                opacity: 0,
+                                pointerEvents: 'none',
+                              }}
+                              {...register('_gotcha')}
                             />
                             {step === 0 && (
                               <>
@@ -409,6 +419,23 @@ function RegisterPage() {
                                     🏠 At-Home Private Session (Your Space)
                                   </div>
                                 </div>
+
+                                <div className="flex justify-center my-4">
+                                  <Turnstile
+                                    ref={turnstileRef}
+                                    siteKey={site.turnstileSiteKey}
+                                    options={{
+                                      theme: 'dark',
+                                      action: 'register',
+                                    }}
+                                    onSuccess={(token) => setTurnstileToken(token)}
+                                    onExpire={() => setTurnstileToken('')}
+                                    onError={() => {
+                                      setTurnstileToken('');
+                                      toast.error('Bot verification could not be loaded. Please refresh.');
+                                    }}
+                                  />
+                                </div>
                               </>
                             )}
 
@@ -440,7 +467,7 @@ function RegisterPage() {
                                 <Button
                                   type="submit"
                                   size="lg"
-                                  disabled={isSubmitting}
+                                  disabled={isSubmitting || !turnstileToken}
                                   className="group flex-1 bg-primary text-black hover:bg-primary/90 py-6 font-bold tracking-wide active:scale-[0.99] transition-all duration-300 disabled:opacity-60"
                                 >
                                   {isSubmitting ? 'SUBMITTING…' : 'SUBMIT REGISTRATION'}
