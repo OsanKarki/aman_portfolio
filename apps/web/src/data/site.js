@@ -44,9 +44,9 @@ export const site = {
   },
 
   images: {
-    logo: 'https://horizons-cdn.hostinger.com/ad3b9746-08f1-49cf-b1f2-1dd6d82ec448/7f2c4065aa8a859d6d6b8c8342fde312.png',
+    logo: '/TheDanceDirectorFinalLogo.png',
     hero: 'https://horizons-cdn.hostinger.com/ad3b9746-08f1-49cf-b1f2-1dd6d82ec448/1233333333333333333333333333-YuQPS.png',
-    portrait: 'https://horizons-cdn.hostinger.com/ad3b9746-08f1-49cf-b1f2-1dd6d82ec448/poster-2-Uu20X.jpeg',
+    portrait: '/portrait.jpg',
   },
 
   /**
@@ -108,7 +108,8 @@ export const performances = [
   },
   {
     title: 'Chikiri Chikiri',
-    description: 'Choreography to the track from Peddi, shot handheld in a single setting.',
+    description:
+      "Choreography to the track from Ram Charan's Peddi, shot across multiple locations, Chikiri Chikiri is presents every artist's dream to create.",
     videoId: '2eVTpqXHXcA',
     style: 'Short Film',
   },

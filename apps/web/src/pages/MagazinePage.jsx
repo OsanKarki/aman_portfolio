@@ -9,6 +9,10 @@ import { articles } from '@/data/articles';
 import { rise } from '@/lib/motion';
 
 function MagazinePage() {
+  const sortedArticles = [...articles].sort(
+    (a, b) => new Date(b.publishDate) - new Date(a.publishDate)
+  );
+
   return (
     <>
       <Helmet>
@@ -35,13 +39,13 @@ function MagazinePage() {
                 </p>
               </div>
 
-              {articles.length === 0 ? (
+              {sortedArticles.length === 0 ? (
                 <div className="text-center py-20 border border-dashed border-border rounded-2xl">
                   <p className="text-muted-foreground">No articles published yet.</p>
                 </div>
               ) : (
                 <RevealGroup className="grid grid-cols-1 md:grid-cols-2 gap-8" staggerChildren={0.15}>
-                  {articles.map((article) => (
+                  {sortedArticles.map((article) => (
                     <RevealItem key={article.id} variants={rise}>
                       <Link to={`/magazine/${article.id}`} className="group block h-full">
                         <article className="h-full bg-card rounded-2xl border border-border overflow-hidden transition-all duration-300 hover:border-primary/50 hover:shadow-xl flex flex-col">

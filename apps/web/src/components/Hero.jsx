@@ -349,7 +349,7 @@ function Hero() {
             tabIndex={showHeadline ? -1 : undefined}
             className="bg-white/5 backdrop-blur-sm border-2 border-white/25 text-white hover:bg-white/15 hover:border-white/60 px-8 py-6 text-base font-bold tracking-wide active:scale-[0.98] transition-all duration-300"
           >
-            SEE THE JOURNEY
+            THE VISION
           </Button>
         </Link>
       </motion.div>

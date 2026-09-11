@@ -328,7 +328,7 @@ function RegisterPage() {
                                       'Personal Skill & Style Refinement',
                                       'Fitness, Movement & Confidence',
                                       'Camera-Ready Reel & Social Content Directing',
-                                      'Bespoke Wedding / Event Performance',
+                                      'Event Performance',
                                       'Artist Identity & Stage Presence',
                                     ].map((goal) => {
                                       const isChecked = values.goals?.includes(goal);
