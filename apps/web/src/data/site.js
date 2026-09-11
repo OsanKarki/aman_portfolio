@@ -36,6 +36,12 @@ export const site = {
    */
   registrationEndpoint: 'https://formspree.io/f/xaqrrbvr',
 
+  /**
+   * Cloudflare Turnstile public site key.
+   * Defaults to Cloudflare's official "always passes" test key if not set in environment.
+   */
+  turnstileSiteKey: import.meta.env.VITE_TURNSTILE_SITE_KEY || '1x00000000000000000000AA',
+
   social: {
     youtube: 'https://www.youtube.com/@AmanAdhikariDance',
     instagram: 'https://www.instagram.com/amsad313/',
