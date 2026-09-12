@@ -38,9 +38,8 @@ export const site = {
 
   /**
    * Cloudflare Turnstile public site key.
-   * Defaults to Cloudflare's official "always passes" test key if not set in environment.
    */
-  turnstileSiteKey: import.meta.env.VITE_TURNSTILE_SITE_KEY || '1x00000000000000000000AA',
+  turnstileSiteKey: import.meta.env.VITE_TURNSTILE_SITE_KEY || '0x4AAAAAAEwNkFBQs7T2LACJ',
 
   social: {
     youtube: 'https://www.youtube.com/@AmanAdhikariDance',
