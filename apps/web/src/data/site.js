@@ -44,7 +44,7 @@ export const site = {
   social: {
     youtube: 'https://www.youtube.com/@AmanAdhikariDance',
     instagram: 'https://www.instagram.com/amsad313/',
-    x: 'https://x.com/Amanadhikari313',
+    x: 'https://x.com/TheDanceDirectr',
     facebook: 'https://www.facebook.com/share/19FhUZajn1/?mibextid=wwXIfr',
   },
 
