@@ -105,6 +105,13 @@ export const site = {
  */
 export const performances = [
   {
+    title: 'The Last Laugh',
+    description:
+      'It’s his birthday. The plan is perfect, the playlist is perfect. A Hindi tale of love and laughter, inspired by true events, for anyone who has ever told mummy “bas 5 minute” and told someone else “take your time”.',
+    videoId: 'AFiP3R13DBI',
+    style: 'Short Film',
+  },
+  {
     title: "God's Plan",
     description:
       'When life redirects his journey, he realizes that his plans were never broken, only reshaped. God’s Plan explores persistence, purpose, and the unseen meeting point between faith and effort.',
