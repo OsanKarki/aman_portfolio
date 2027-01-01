@@ -12,6 +12,7 @@
 
 export const site = {
   name: 'The Dance Director',
+  url: 'https://thedancedirector.com',
   tagline: 'Your dance is your cinema',
   owner: 'Aman Adhikari',
   role: 'co-founder and director',

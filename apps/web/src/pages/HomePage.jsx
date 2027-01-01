@@ -24,10 +24,10 @@ function HomePage() {
   return (
     <>
       <Helmet>
-        <title>The Dance Director - Your Dance is Your Cinema</title>
+        <title>The Dance Director | Aman Adhikari, Choreographer in Delhi NCR</title>
         <meta
           name="description"
-          content="Transform your passion into performance with The Dance Director. Professional choreography and dance direction services."
+          content="Dance films, choreography and movement direction by Aman Adhikari. Watch his work and enquire about private dance coaching in South Delhi-NCR."
         />
       </Helmet>
 

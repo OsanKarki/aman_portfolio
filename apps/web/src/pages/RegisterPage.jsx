@@ -144,10 +144,10 @@ function RegisterPage() {
   return (
     <>
       <Helmet>
-        <title>Private Coaching Registration | The Dance Director</title>
+        <title>Private Dance Coaching in South Delhi | The Dance Director</title>
         <meta
           name="description"
-          content="Inquire about bespoke private coaching and movement directing with Aman Adhikari in South Delhi-NCR."
+          content="Enquire about private dance coaching and movement direction with Aman Adhikari in South Delhi-NCR."
         />
       </Helmet>
 

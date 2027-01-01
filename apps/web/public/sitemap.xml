@@ -2,22 +2,30 @@
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
   <url>
     <loc>https://thedancedirector.com/</loc>
-    <lastmod>2026-07-28</lastmod>
-    <priority>1.0</priority>
+    <lastmod>2027-01-01</lastmod>
   </url>
   <url>
     <loc>https://thedancedirector.com/about</loc>
-    <lastmod>2026-07-28</lastmod>
-    <priority>0.8</priority>
+    <lastmod>2027-01-01</lastmod>
   </url>
   <url>
     <loc>https://thedancedirector.com/work-of-art</loc>
-    <lastmod>2026-07-28</lastmod>
-    <priority>0.9</priority>
+    <lastmod>2027-01-01</lastmod>
   </url>
   <url>
     <loc>https://thedancedirector.com/register</loc>
-    <lastmod>2026-07-28</lastmod>
-    <priority>0.9</priority>
+    <lastmod>2027-01-01</lastmod>
+  </url>
+  <url>
+    <loc>https://thedancedirector.com/magazine</loc>
+    <lastmod>2026-08-24</lastmod>
+  </url>
+  <url>
+    <loc>https://thedancedirector.com/magazine/the-frame-and-the-rhythm</loc>
+    <lastmod>2026-08-24</lastmod>
+  </url>
+  <url>
+    <loc>https://thedancedirector.com/magazine/the-digital-canvas</loc>
+    <lastmod>2026-08-14</lastmod>
   </url>
 </urlset>

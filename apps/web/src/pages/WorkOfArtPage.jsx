@@ -33,10 +33,10 @@ function WorkOfArtPage() {
   return (
     <>
       <Helmet>
-        <title>Work of Art - The Dance Director</title>
+        <title>Dance Films &amp; Choreography Videos | The Dance Director</title>
         <meta
           name="description"
-          content="Explore our portfolio of dance performances and choreography. From God's Plan to Ramuloo Ramulaa, witness artistry in motion."
+          content="Watch Aman Adhikari's dance short films, choreography and hip-hop videos, including Tu Mil Jaaye, The Last Laugh, God's Plan and Chaleya."
         />
       </Helmet>
 

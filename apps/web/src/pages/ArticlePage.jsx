@@ -6,6 +6,7 @@ import Header from '@/components/Header.jsx';
 import Footer from '@/components/Footer.jsx';
 import Reveal from '@/components/Reveal.jsx';
 import { articles } from '@/data/articles';
+import { site } from '@/data/site';
 
 function ArticlePage() {
   const { id } = useParams();
@@ -15,11 +16,24 @@ function ArticlePage() {
     return <Navigate to="/magazine" replace />;
   }
 
+  // Lets Google show the article with its author, date and image.
+  const articleSchema = {
+    '@context': 'https://schema.org',
+    '@type': 'Article',
+    headline: article.title,
+    description: article.summary,
+    image: `${site.url}${article.coverImage}`,
+    datePublished: article.publishedOn,
+    author: { '@type': 'Person', name: article.author, url: `${site.url}/about` },
+    mainEntityOfPage: `${site.url}/magazine/${article.id}`,
+  };
+
   return (
     <>
       <Helmet>
         <title>{article.title} | The Dance Director Magazine</title>
         <meta name="description" content={article.summary} />
+        <script type="application/ld+json">{JSON.stringify(articleSchema)}</script>
       </Helmet>
 
       <div className="min-h-screen flex flex-col">

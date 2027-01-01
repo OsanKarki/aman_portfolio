@@ -25,10 +25,10 @@ function AboutPage() {
   return (
     <>
       <Helmet>
-        <title>About Aman Adhikari - The Dance Director</title>
+        <title>About Aman Adhikari, Choreographer | The Dance Director</title>
         <meta
           name="description"
-          content="Meet Aman Adhikari, co-founder and director. Passionate about choreography and dance direction."
+          content="Meet Aman Adhikari, the choreographer and director behind The Dance Director, known for cinematic dance films including God's Plan and Chikiri Chikiri."
         />
       </Helmet>
 

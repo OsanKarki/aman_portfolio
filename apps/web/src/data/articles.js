@@ -4,9 +4,10 @@ export const articles = [
     title: 'The Digital Canvas: Rethinking YouTube and the Dancer’s Dilemma',
     author: 'Aman Adhikari',
     publishDate: 'August 14, 2026',
+    publishedOn: '2026-08-14',
     readTime: '3 min read',
     summary: 'Dancers lose years of revenue to copyright claims. Here is why we must transition from looking at YouTube as a payroll department to treating it as a global cinematic portfolio.',
-    coverImage: '/magazine/digital-canvas.jpg',
+    coverImage: '/magazine-covers/digital-canvas.jpg',
     content: [
       "Let’s be honest—I have lost years of revenue to copyright claims.",
       "I know the exact sting of that notification. You spend countless hours in the studio sweating over the choreography. You meticulously plan the lighting, the angles, and the frame to ensure your movement is directed like true cinema. You upload the video, watch it garner thousands—sometimes millions—of views, only to look at your dashboard and see that the revenue is zero.",
@@ -25,9 +26,10 @@ export const articles = [
     title: 'The Frame and the Rhythm',
     author: 'Aman Adhikari',
     publishDate: 'August 24, 2026',
+    publishedOn: '2026-08-24',
     readTime: '2 min read',
     summary: 'Movement, directed like film, requires an understanding that every routine is built the way a scene is built — a frame, a rhythm, a story that lands.',
-    coverImage: '/magazine/frame-and-rhythm.jpg',
+    coverImage: '/magazine-covers/frame-and-rhythm.jpg',
     content: [
       "There is a distinct difference between teaching someone a sequence of steps in a studio and directing a performance for the screen. Movement, directed like film, requires an understanding that every routine is built the way a scene is built — a frame, a rhythm, a story that lands.",
       "As a director, your canvas dictates your choreography. Look at the conceptualization of Chikri Chikri. Setting choreography to the track from Ram Charan's Peddi, we didn't confine the movement to a single room. It was shot across multiple locations, presenting what is truly every artist's dream to create. It required an expansive understanding of how to maintain high-energy continuity and visual momentum across shifting landscapes and changing light.",

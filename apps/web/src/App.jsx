@@ -3,6 +3,7 @@ import { Route, Routes, BrowserRouter as Router, useLocation } from 'react-route
 import { motion, useReducedMotion } from 'framer-motion';
 import { Toaster } from '@/components/ui/sonner';
 import ScrollToTop from './components/ScrollToTop.jsx';
+import RouteMeta from './components/RouteMeta.jsx';
 import ScrollProgress from './components/ScrollProgress.jsx';
 import HomePage from './pages/HomePage.jsx';
 import AboutPage from './pages/AboutPage.jsx';
@@ -59,6 +60,7 @@ function App() {
     <ErrorBoundary>
       <Router>
         <ScrollToTop />
+        <RouteMeta />
         <ScrollProgress />
         <AnimatedRoutes />
         <Toaster />

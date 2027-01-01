@@ -33,23 +33,24 @@
 		<!-- react-helmet replaces these per route once JS runs. They're set here
 		     so the tab and any crawler that doesn't execute JS still get
 		     something meaningful instead of a blank title. -->
-		<title>The Dance Director — Your Dance is Your Cinema</title>
+		<title>The Dance Director | Aman Adhikari, Choreographer in Delhi NCR</title>
 		<meta
+			data-react-helmet="true"
 			name="description"
-			content="Choreography and dance direction by Aman Adhikari. Workshops, performances and choreography for stage and screen."
+			content="Dance films, choreography and movement direction by Aman Adhikari. Watch his work and enquire about private dance coaching in South Delhi-NCR."
 		/>
-		<link rel="canonical" href="https://thedancedirector.com/" />
+		<!-- No canonical or og:url here: this file is served for every route, so
+		     they are set per page in src/components/RouteMeta.jsx. -->
 
 		<!-- Link previews. Without these, sharing the site to Instagram, WhatsApp
 		     or Facebook renders an empty grey card. The image must be an
 		     absolute URL — relative paths are ignored by every scraper. -->
 		<meta property="og:type" content="website" />
 		<meta property="og:site_name" content="The Dance Director" />
-		<meta property="og:url" content="https://thedancedirector.com/" />
-		<meta property="og:title" content="The Dance Director — Your Dance is Your Cinema" />
+		<meta property="og:title" content="The Dance Director | Aman Adhikari, Choreographer in Delhi NCR" />
 		<meta
 			property="og:description"
-			content="Choreography and dance direction by Aman Adhikari. Workshops, performances and choreography for stage and screen."
+			content="Dance films, choreography and movement direction by Aman Adhikari. Watch his work and enquire about private dance coaching in South Delhi-NCR."
 		/>
 		<meta
 			property="og:image"
@@ -59,10 +60,10 @@
 		<meta property="og:image:height" content="922" />
 
 		<meta name="twitter:card" content="summary_large_image" />
-		<meta name="twitter:title" content="The Dance Director — Your Dance is Your Cinema" />
+		<meta name="twitter:title" content="The Dance Director | Aman Adhikari, Choreographer in Delhi NCR" />
 		<meta
 			name="twitter:description"
-			content="Choreography and dance direction by Aman Adhikari. Workshops, performances and choreography for stage and screen."
+			content="Dance films, choreography and movement direction by Aman Adhikari. Watch his work and enquire about private dance coaching in South Delhi-NCR."
 		/>
 		<meta
 			name="twitter:image"
@@ -70,6 +71,34 @@
 		/>
 
 		<meta name="theme-color" content="#141414" />
+		<!-- Tells search engines who the site is about and which profiles are his. -->
+		<script type="application/ld+json">
+			{
+				"@context": "https://schema.org",
+				"@graph": [
+					{
+						"@type": "WebSite",
+						"@id": "https://thedancedirector.com/#website",
+						"url": "https://thedancedirector.com/",
+						"name": "The Dance Director",
+						"publisher": { "@id": "https://thedancedirector.com/#aman" }
+					},
+					{
+						"@type": "Person",
+						"@id": "https://thedancedirector.com/#aman",
+						"name": "Aman Adhikari",
+						"jobTitle": "Choreographer and dance director",
+						"url": "https://thedancedirector.com/about",
+						"image": "https://thedancedirector.com/portrait.jpg",
+						"sameAs": [
+							"https://www.youtube.com/@AmanAdhikarifilms",
+							"https://www.instagram.com/amsad313/",
+							"https://x.com/TheDanceDirectr"
+						]
+					}
+				]
+			}
+		</script>
 	</head>
 	<body>
 		<div id="root"></div>
