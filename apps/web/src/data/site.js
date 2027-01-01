@@ -42,7 +42,7 @@ export const site = {
   turnstileSiteKey: import.meta.env.VITE_TURNSTILE_SITE_KEY || '0x4AAAAAAEwNkFBQs7T2LACJ',
 
   social: {
-    youtube: 'https://www.youtube.com/@AmanAdhikariDance',
+    youtube: 'https://www.youtube.com/@AmanAdhikarifilms',
     instagram: 'https://www.instagram.com/amsad313/',
     x: 'https://x.com/TheDanceDirectr',
     facebook: 'https://www.facebook.com/share/19FhUZajn1/?mibextid=wwXIfr',
@@ -98,12 +98,19 @@ export const site = {
  * `videoId` is the part of a YouTube URL after `v=`.
  * Thumbnails are pulled from YouTube automatically — no image needed.
  *
- * These are real uploads from youtube.com/@AmanAdhikariDance. To add another,
+ * These are real uploads from youtube.com/@AmanAdhikarifilms. To add another,
  * copy the id out of the video's URL and follow the shape below. The
  * descriptions are plain summaries — rewrite them in Aman's own voice when
  * there's time; nothing here should claim more than the video shows.
  */
 export const performances = [
+  {
+    title: 'Tu Mil Jaaye',
+    description:
+      'A dance short film set to “Tu Mil Jaaye”, the Arijit Singh and Ed Sheeran song from Shah Rukh Khan’s KING. Watch till the end.',
+    videoId: 'sT9f3-PiLKI',
+    style: 'Short Film',
+  },
   {
     title: 'The Last Laugh',
     description:
